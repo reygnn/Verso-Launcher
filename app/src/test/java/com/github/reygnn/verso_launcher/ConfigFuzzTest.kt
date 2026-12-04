@@ -24,7 +24,7 @@ class ConfigFuzzTest {
     @Test fun `no random file or label throws, and every line is an entry or reported`() = everySeed { fuzz ->
         val text = fuzz.file()
         val parsed = ConfigText.parse(text)
-        assertEquals(meaningfulLines(text), entries(parsed) + parsed.badLines.size)
+        assertEquals(meaningfulLines(text), entries(parsed) + homeLines(text, parsed) + parsed.badLines.size)
         val state = fuzz.state(parsed)
         for (prompt in fuzz.prompts(state)) rowsAndActions(state, prompt)
     }
@@ -86,6 +86,13 @@ class ConfigFuzzTest {
     private fun meaningfulLines(text: String): Int = text.removePrefix("\uFEFF").lineSequence().count {
         val line = it.trim()
         line.isNotEmpty() && !line.startsWith('#')
+    }
+
+    /** The "home" lines that set the look: every line of that keyword that is not a bad one. */
+    private fun homeLines(text: String, parsed: ConfigText): Int {
+        val home = text.removePrefix("\uFEFF").lineSequence().map { it.trim() }
+            .filter { it.split(Regex("\\s+"), limit = 2)[0].equals("home", ignoreCase = true) }.count()
+        return home - parsed.badLines.count { it.text.split(Regex("\\s+"), limit = 2)[0].equals("home", ignoreCase = true) }
     }
 
     private fun entries(parsed: ConfigText): Int =
@@ -161,6 +168,7 @@ class ConfigFuzzTest {
             val rest = when (keyword.lowercase(Locale.ROOT)) {
                 "name" -> ref() + pick(EQUALS) + text(NAME_PIECES)
                 "tag" -> ref() + pick(EQUALS) + List(random.nextInt(MAX_TAGS)) { text(TAG_PIECES) }.joinToString(",")
+                "home" -> pick(HOME_KEYS) + pick(EQUALS) + List(random.nextInt(MAX_TAGS) + 1) { pick(HOME_WORDS) }.joinToString(pick(GAPS))
                 else -> ref()
             }
             return pick(GAPS) + keyword + pick(GAPS) + rest + pick(GAPS)
@@ -209,7 +217,14 @@ class ConfigFuzzTest {
         val LOCALES: List<Locale> =
             listOf("en", "tr", "de", "sv", "ja", "ar", "th", "vi", "zh", "he", "ko").map(Locale::forLanguageTag)
         val PACKAGES = listOf("com.whatsapp", "org.mozilla.firefox", "com.google.android.gm", "de.post", "com.a", "x.y")
-        val KEYWORDS = listOf("fav", "hide", "name", "tag", "FAV", "Tag", "favorite", "nam", "#", "")
+        val KEYWORDS = listOf("fav", "hide", "name", "tag", "home", "FAV", "Tag", "HOME", "favorite", "nam", "#", "")
+        val HOME_KEYS = listOf("clock", "date", "battery", "favorites", "spacing", "gap", "margin", "order", "align", "Clock", "colour", "")
+        // What a "home" value is made of: numbers well and badly written, the words it knows, noise.
+        val HOME_WORDS = listOf(
+            "0", "8", "20", "34.2", "200", "201", "1000", "1001", "-1", "1e1", "60f", ".5", "34.", "NaN", "٤٠٠", "３４",
+            "light", "BOLD", "350", "serif", "mono", "italic", "short", "long", "clock", "date", "battery", ",", ", ,",
+            "top", "bottom", "center", "left", "right", "=", "",
+        )
         val GAPS = listOf("", " ", "  ", "\t", "\u00A0", "\u3000")
         val EQUALS = listOf(" = ", "=", "==", " =", "= ", "", " = = ")
         val LINE_ENDS = listOf("\n", "\r\n", "\r")

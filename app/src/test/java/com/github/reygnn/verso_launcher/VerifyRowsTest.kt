@@ -67,7 +67,7 @@ class VerifyRowsTest {
     @Test fun `a fav line past the eighth says its number and its text`() {
         val nine = (1..9).map { AppEntry("App $it", "com.app$it", "com.app$it.Main", "App $it") }
         val rows = drawer(file = nine.joinToString("\n") { "fav ${it.label}" }, apps = nine).apply { setPrompt(Commands.VERIFY) }.rows()
-        assertEquals(listOf("Line 9, no room left on home, not shown: fav App 9"), rows)
+        assertEquals(listOf("Line 9, too many favorites, not one: fav App 9"), rows)
     }
 
     @Test fun `no file names where it is looked for, in this build's own folder`() {

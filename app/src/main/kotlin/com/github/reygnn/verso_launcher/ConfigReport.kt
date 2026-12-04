@@ -11,7 +11,7 @@ internal sealed interface ConfigFinding {
     /** An entry that names no app of the list ([ConfigText.unresolved]). */
     data class NoApp(val line: ConfigLine) : ConfigFinding
 
-    /** A "fav" line past the first [ConfigText.MAX_FAVORITES] apps: it shows nowhere. */
+    /** A "fav" line with an app past the first [ConfigText.MAX_FAVORITES]: that app is no favorite. */
     data class PastLastFavorite(val line: ConfigLine) : ConfigFinding
 
     /** The list is not whole, so a [NoApp] may be an app it misses, or none could be said yet. */

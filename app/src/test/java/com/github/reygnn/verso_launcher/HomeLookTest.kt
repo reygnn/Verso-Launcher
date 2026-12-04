@@ -103,6 +103,17 @@ class HomeLookTest {
             "home clock = 20 0",
             "home clock = 20 1001",
             "home clock = 20 350.5",
+            "home clock = 20 +400",
+            "home clock = 20 ٤٠٠",  // Arabic-Indic digits
+            "home clock = 20 ４００",  // fullwidth digits
+            "home clock = 60f",
+            "home clock = 1e2",
+            "home clock = +20",
+            "home clock = .5e2",
+            "home clock = 34.",
+            "home clock = 0x1p4",
+            "home clock = 34,2",
+            "home gap = 10d",
             "home clock = 20 italic italic",
             "home clock = 20 comic",
             "home clock = 20 long",  // only the date has a form

@@ -136,6 +136,14 @@ class HomePageLookTest {
         assertEquals(350, page.clocks()[0].typeface.weight)
     }
 
+    /** A home-cache.txt written before the cap may hold more than the state ever does. */
+    @Test fun `home draws at most eight favorites, however many it is handed`() {
+        val page = page(HomeLook())
+        page.render((1..12).map { testApp("p/$it", "App $it") }, loaded = true)
+        val favorites = page.view.getChildAt(1) as LinearLayout
+        assertEquals((1..8).map { "App $it" }, favorites.collect<TextView>().map { it.text.toString() })
+    }
+
     @Test fun `spacing pads each favorite above and below`() {
         val page = page(HomeLook(favorites = TextLook(30f, FontWeight.BOLD), spacing = 0.2f))
         page.render(listOf(testApp("a/b", "Alpha")), loaded = true)

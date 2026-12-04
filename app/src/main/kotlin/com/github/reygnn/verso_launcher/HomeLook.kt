@@ -95,21 +95,32 @@ internal data class HomeLook(
         private const val ITALIC = "italic"
         private val WHITESPACE = Regex("\\s+")
 
+        /**
+         * A number as the file may write it: ASCII digits, and for a decimal one point between
+         * digits ("34.2", never "34.", ".5", "1e1", "60f" or "+20").
+         * Why: Kotlin's own parse takes all of those and other scripts' digits too, and whatever a
+         *   file may write once it must always be able to (hard rule 8).
+         */
+        private val DECIMAL = Regex("[0-9]+(\\.[0-9]+)?")
+        private val INTEGER = Regex("[0-9]+")
+
+        private fun decimal(word: String): Float? = word.takeIf { DECIMAL.matches(it) }?.toFloat()
+
         /** [word] as a number from 0 to [max], or null. */
-        private fun number(word: String, max: Float): Float? = word.toFloatOrNull()?.takeIf { it in 0f..max }
+        private fun number(word: String, max: Float): Float? = decimal(word)?.takeIf { it in 0f..max }
 
         /** The one word of [words] as a number from 0 to [max], or null. */
         private fun number(words: List<String>, max: Float): Float? = words.singleOrNull()?.let { number(it, max) }
 
         /** A text's line: its size first, then each of weight, font and "italic" at most once. */
         private fun text(words: List<String>, base: TextLook): TextLook? {
-            val size = words.firstOrNull()?.toFloatOrNull()?.takeIf { it in HomeStyle.MIN_TEXT_DP..HomeStyle.MAX_TEXT_DP } ?: return null
+            val size = words.firstOrNull()?.let(::decimal)?.takeIf { it in HomeStyle.MIN_TEXT_DP..HomeStyle.MAX_TEXT_DP } ?: return null
             var weight: Int? = null
             var font: FontFamily? = null
             var italic = false
             for (word in words.drop(1)) {
                 val w = FontWeight.entries.find { it.name.lowercase(Locale.ROOT) == word }?.value
-                    ?: word.toIntOrNull()?.takeIf { it in 1..HomeStyle.MAX_WEIGHT }
+                    ?: word.takeIf { INTEGER.matches(it) }?.toIntOrNull()?.takeIf { it in 1..HomeStyle.MAX_WEIGHT }
                 val f = FontFamily.entries.find { it.name.lowercase(Locale.ROOT) == word }
                 when {
                     w != null && weight == null -> weight = w

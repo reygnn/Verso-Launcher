@@ -241,13 +241,13 @@ class ConfigTextTest {
         assertEquals(listOf("com.gone/com.gone.Main") + ten.take(8).map { it.key }, config.favorites)
     }
 
-    /** A package of two launcher activities at the edge: the one that fits is a favorite, the line is not cut. */
-    @Test fun `a line whose apps straddle the eighth place gives what fits and is not past the last`() {
+    /** A package of two launcher activities at the edge: the one that fits is a favorite, the line is named for the other. */
+    @Test fun `a line whose apps straddle the eighth place gives what fits and is named`() {
         val seven = ten.take(7)
         val text = ConfigText.parse(favs(*seven.map { it.label }.toTypedArray(), "com.android.dialer", "App 8"))
         val apps = seven + listOf(dialer, contacts, ten[7])
         assertEquals(seven.map { it.key } + dialer.key, ConfigText.resolve(text, apps).favorites)
-        assertEquals(listOf(ConfigLine(9, "fav App 8")), ConfigText.pastLastFavorite(text, apps))
+        assertEquals(listOf(ConfigLine(8, "fav com.android.dialer"), ConfigLine(9, "fav App 8")), ConfigText.pastLastFavorite(text, apps))
     }
 
     @Test fun `the fav lines past the eighth app are named with their line, a repeat of a favorite is not`() {
@@ -255,9 +255,22 @@ class ConfigTextTest {
         assertEquals(listOf(ConfigLine(9, "fav App 9"), ConfigLine(10, "fav App 10")), ConfigText.pastLastFavorite(text, ten))
     }
 
-    @Test fun `with eight favorites a hidden ninth stays hidden and the drawer's star ranks eight`() {
-        val text = ConfigText.parse(favs(*ten.map { it.label }.toTypedArray()) + "\nhide App 9")
+    /** More than eight are not supported: a hidden ninth is no favorite, but its fav line still unhides it. */
+    @Test fun `a hidden app on a fav line past the eighth is listed in the drawer as any other`() {
+        val text = ConfigText.parse(favs(*ten.map { it.label }.toTypedArray()) + "\nhide App 9\nhide App 1")
         val config = ConfigText.resolve(text, ten)
-        assertEquals(ten.filter { it.label != "App 9" }, AppLists.drawer(ten, config.hidden, config.favorites))
+        assertEquals(ten.take(8).map { it.key }, config.favorites)
+        assertEquals(emptySet<String>(), config.hidden)
+        assertEquals(ten, AppLists.drawer(ten, config.hidden, config.favorites))
+    }
+
+    @Test fun `a hide line with no fav line still hides`() {
+        val config = ConfigText.resolve(ConfigText.parse(favs(*ten.take(9).map { it.label }.toTypedArray()) + "\nhide App 10"), ten)
+        assertEquals(setOf(ten[9].key), config.hidden)
+    }
+
+    @Test fun `a fav line for an app already a favorite, cut for no other, is not named`() {
+        val text = ConfigText.parse(favs(*ten.take(8).map { it.label }.toTypedArray(), "App 1"))
+        assertEquals(emptyList<ConfigLine>(), ConfigText.pastLastFavorite(text, ten))
     }
 }

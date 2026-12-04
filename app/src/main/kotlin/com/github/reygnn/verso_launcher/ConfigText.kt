@@ -15,7 +15,7 @@ import java.util.Locale
  *     tag Firefox = web, browser
  *     home favorites = 26 light
  *
- * The favorites keep the file's order, and home has room for [MAX_FAVORITES] of them: the first
+ * The favorites keep the file's order, and more than [MAX_FAVORITES] are not supported: the first
  * that many installed apps the "fav" lines name are the favorites, everywhere ([resolve]). An app is named by its key ("package/class", with
  * "#serial" for another profile, hard rule 8), its package (every launcher activity of it in the
  * personal profile) or its system label as the system shows it ("Gmail (Work)" for a work copy),
@@ -81,9 +81,11 @@ internal data class ConfigText(
          */
         fun resolve(text: ConfigText, apps: List<AppEntry>): VersoConfig {
             val index = Index(apps)
-            val favorites = favorites(text, index).first
+            val favorites = favorites(text, index)
             val hidden = LinkedHashSet<String>()
             text.hidden.forEach { hidden += index.keys(it) }
+            // A "fav" line overrides a "hide" line even past the cap: the app is listed as any other.
+            hidden -= favorites.named
             val names = LinkedHashMap<String, String>()
             for ((ref, name) in text.names) index.keys(ref).forEach { names[it] = name }
             val tags = LinkedHashMap<String, List<String>>()
@@ -92,45 +94,42 @@ internal data class ConfigText(
                     tags[key] = (tags[key].orEmpty() + list).distinct().take(Labels.MAX_TAGS_PER_APP)
                 }
             }
-            return VersoConfig(hidden = hidden, favorites = favorites, names = names, tags = tags)
+            return VersoConfig(hidden = hidden, favorites = favorites.shown, names = names, tags = tags)
         }
 
         /**
-         * The favorites [text] names in [index], and the indices of its "fav" entries that add none
-         * of them because [MAX_FAVORITES] installed apps came before.
+         * The favorites [text] names in [index], at most [MAX_FAVORITES] installed apps.
          *
-         * Invariant: at most [MAX_FAVORITES] installed apps. A key of an app that is gone stays and
-         *   does not count (hard rule 14): it shows nowhere, and once the app is back it is
-         *   resolved anew against the cap.
+         * Invariant: a key of an app that is gone stays and does not count (hard rule 14): it
+         *   shows nowhere, and once the app is back it is resolved anew against the cap.
          * Why: home has no scrolling, so a favorite past the cap could not be shown; it is none in
          *   the drawer either, or "*" would rank apps home leaves out.
          */
-        private fun favorites(text: ConfigText, index: Index): Pair<List<String>, Set<Int>> {
-            val favorites = LinkedHashSet<String>()
+        private fun favorites(text: ConfigText, index: Index): Favorites {
+            val shown = LinkedHashSet<String>()
+            val named = HashSet<String>()
             val cut = HashSet<Int>()
             var installed = 0
             text.favorites.forEachIndexed { i, ref ->
-                var shown = false
-                var skipped = false
                 for (key in index.keys(ref)) {
+                    named += key
                     when {
-                        key in favorites -> Unit
-                        !index.installed(key) -> favorites += key
-                        installed < MAX_FAVORITES -> { favorites += key; installed++; shown = true }
-                        else -> skipped = true
+                        key in shown -> Unit
+                        !index.installed(key) -> shown += key
+                        installed < MAX_FAVORITES -> { shown += key; installed++ }
+                        else -> cut += i
                     }
                 }
-                if (skipped && !shown) cut += i
             }
-            return favorites.toList() to cut
+            return Favorites(shown.toList(), named, cut)
         }
 
         /**
-         * The "fav" lines of [text] that name only apps past the first [MAX_FAVORITES] installed
-         * ones: they show nowhere, and "~verify" says so.
+         * The "fav" lines of [text] with an app past the first [MAX_FAVORITES] installed ones: that
+         * app is no favorite, and "~verify" says so.
          */
         fun pastLastFavorite(text: ConfigText, apps: List<AppEntry>): List<ConfigLine> =
-            favorites(text, Index(apps)).second.sorted().mapNotNull { text.favoriteLines.getOrNull(it) }
+            favorites(text, Index(apps)).cut.sorted().mapNotNull { text.favoriteLines.getOrNull(it) }
 
         /** What home has room for, with no scrolling. */
         const val MAX_FAVORITES = 8
@@ -153,6 +152,15 @@ internal data class ConfigText(
         private const val BOM = "\uFEFF"
         private val WHITESPACE = Regex("\\s+")
     }
+
+    /**
+     * What the "fav" entries come to against one list.
+     *
+     * @property shown the favorites, in file order.
+     * @property named every app a "fav" entry names, past the cap too: none of them is hidden.
+     * @property cut the indices of the entries with an app past the cap.
+     */
+    private class Favorites(val shown: List<String>, val named: Set<String>, val cut: Set<Int>)
 
     /** The entries of a text, gathered line by line. */
     private class Lines {

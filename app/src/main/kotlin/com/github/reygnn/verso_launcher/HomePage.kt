@@ -170,12 +170,14 @@ internal class HomePage(
      */
     fun render(favs: List<AppEntry>, loaded: Boolean) {
         if (!loaded) return
-        lastRender = favs to loaded
-        if (favs == rendered) return
-        rendered = favs
+        // The state never holds more; a home-cache.txt written before the cap may.
+        val shown = favs.take(ConfigText.MAX_FAVORITES)
+        lastRender = shown to loaded
+        if (shown == rendered) return
+        rendered = shown
         favorites.removeAllViews()
 
-        if (favs.isEmpty()) {
+        if (shown.isEmpty()) {
             val pad = activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP)
             favorites.addView(OutlinedTextView(activity).apply {
                 text = activity.getString(R.string.home_hint)
@@ -191,7 +193,7 @@ internal class HomePage(
         val padV = HomeStyle.favoriteVerticalPaddingPx(textPx, look.spacing)
         val padH = activity.dp(HomeStyle.FAVORITE_PADDING_H_DP)
         val face = look.favorites.typeface()
-        for (entry in favs) {
+        for (entry in shown) {
             favorites.addView(OutlinedTextView(activity).apply {
                 text = entry.label
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx)

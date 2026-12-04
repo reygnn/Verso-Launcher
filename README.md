@@ -132,10 +132,11 @@ name com.google.android.apps.maps = Maps
 tag Firefox = web, browser
 ```
 
-- `fav` — a favorite; home shows them in the file's order, the first eight installed apps the
-  `fav` lines name. A line past those is a favorite nowhere, the drawer included, and `~verify`
-  names it
-- `hide` — not in the plain drawer (a search still finds it; a favorite always shows)
+- `fav` — a favorite; home shows them in the file's order. More than eight are not supported:
+  the first eight installed apps the `fav` lines name are the favorites, and `~verify` names
+  each line with an app past them ("too many favorites"). Such an app is listed in the drawer
+  like any other, even if a `hide` line names it
+- `hide` — not in the plain drawer (a search still finds it; a `fav` line always shows it)
 - `name … = …` — your own name for an app; the last one given wins
 - `tag … = a, b` — its tags, lowercased and trimmed (`#` and `,` are dropped); they add up
 - `home … = …` — the front page's style ([Styles](#styles))
@@ -187,15 +188,16 @@ home align     = top left
 - `spacing` — the room above and below each favorite, as a share of its size (0 to 2)
 - `gap` — the room in dp between two lines of clock, date and battery (0 to 100). Below 12 their
   double-tap areas shrink with it, so they meet but never overlap
-- `margin` — the page's room in dp from the screen's edges: left and right, then above the first
-  line, then at the bottom (each 0 to 200)
+- `margin` — the page's room in dp inside the status and navigation bars: left and right, then
+  above the first line of clock, date and battery, then at the bottom (each 0 to 200)
 - `order` — the lines above the favorites, from the top: a comma starts a new line, a space puts
   two side by side. One left out is not shown
 - `align` — where the favorites sit: `top`, `center` or `bottom`, then `left`, `center` or
   `right` (swapped in a right-to-left language)
 
-The fonts are the phone's own: `sans` is its system font (on a Samsung the one chosen in its
-settings), and a weight it lacks shows as the nearest one it has. A line Verso does not
+Numbers are plain digits, a decimal one with a point: `34.2`, not `34,2`. The fonts are the
+phone's own: `sans` is its system font (on a Samsung the one chosen in its settings), and a weight
+it lacks shows as the nearest one it has. A line Verso does not
 understand is skipped and named by `~verify`, like any other; the same key given twice, the last
 line wins.
 

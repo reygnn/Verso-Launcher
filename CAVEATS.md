@@ -110,9 +110,9 @@ The home text sizes are fixed in dp and ignore the system font size, for a stabl
 drawer's rows follow it, and the display size setting scales both.
 
 Home holds at most eight favorites and does not scroll, so a swipe on it is always a page turn.
-Where eight do not fit (large `home` sizes, a large display size, a tablet on its side), the
-favorites the page has no room for are cut at its edge: at the bottom for `home align` top or
-center, at the top for bottom. Fewer favorites or smaller sizes in the config file bring them
+Where they do not all fit (large `home` sizes, a large display size, a tablet on its side), the
+last ones are left out: they get no room, cannot be tapped, and `~verify` does not know it, since
+it reads the file, not the screen. Fewer favorites or smaller sizes in the config file bring them
 back.
 
 A screen reader cannot swipe, so the front page offers "Open all apps" and "Open recent apps" as
