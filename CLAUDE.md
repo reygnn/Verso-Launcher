@@ -17,13 +17,15 @@ swipe up for the drawer, pull down for the recent apps. Drawer ("verso"): Sigil'
 command line — search, the sigils (`#` tags, `?` recents, `%` A–Z ↔ most used) and the `~`
 commands (`~restart`, which also reads the config again; `~verify`, what that read found
 (`ConfigReport`); `~crash` only in a daily-driver build, never abbreviated). The config —
-favorites, hidden apps, custom names, tags — is a text file of the user's at one fixed place that
-Verso reads and never writes (`ConfigFile`, hard rules 4 and 6); it is written in any editor on a
-PC and put there, never edited in the app. With no file there the default favorites show.
+favorites, hidden apps, custom names, tags, the front page's style (`HomeLook`) — is a text file
+of the user's at one fixed place that Verso reads and never writes (`ConfigFile`, hard rules 4
+and 6); it is written in any editor on a PC and put there, never edited in the app. With no file
+there the default favorites show.
 
-Deliberately NOT: icons, widgets, notification badges, a settings screen (the look is constants
-in `HomeStyle.kt`), left/right swipes, any runtime permission, private space (no
-`ACCESS_HIDDEN_PROFILES`). Apps of every profile come from `LauncherApps`; paused and archived
+Deliberately NOT: icons, widgets, notification badges, a settings screen (the look's defaults
+are constants in `HomeStyle.kt`; the file's `home` lines change sizes, fonts, order and
+alignment, never the app, and never the colours), left/right swipes, any runtime permission,
+private space (no `ACCESS_HIDDEN_PROFILES`). Apps of every profile come from `LauncherApps`; paused and archived
 ones stay listed, dimmed (`AppStatus`).
 
 New features are allowed (the freeze ended 2026-10-25), bounded by this scope, hard rule 1 and
@@ -164,7 +166,8 @@ One module, one package. The process owns the data, an activity is a window (har
   fold, names, tags), `Search` (by name, `*` and `#`), `AppLists` (order, favorites, recents,
   default favorites), `Commands` (the `~` commands), `PromptInput` (keys and pasted text);
   `LauncherState`, `LaunchHistory`, `ConfigText` (the file's lines, the apps they name,
-  `ConfigText.readCapped`), `SwipeGesture`, `WallpaperPalette`, `HomeStyle`; the data
+  `ConfigText.readCapped`), `HomeLook` (the front page as the `home` lines set it),
+  `SwipeGesture`, `WallpaperPalette`, `HomeStyle`; the data
   `AppEntry` and `VersoConfig` (immutable, resolved anew from the text), `ConfigReport` (what
   `~verify` says about the text), `AppChanges` (when a change to the apps becomes a refresh),
   `PageState` (the page turn's state: which page is up, the drawer's side, what holds it),

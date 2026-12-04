@@ -13,12 +13,17 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 
 /**
- * The front page, Kolibri Launcher's home layout: clock, date + battery (each a double-tap
- * target), the favorites. The numbers live in [HomeStyle]; the battery is [BatteryLine]'s, what a
- * double-tap opens [HomeTargets]'.
+ * The front page: clock, date and battery (each a double-tap target) in the lines [look] orders,
+ * the favorites below them. Kolibri Launcher's home layout unless the user's file says otherwise
+ * ([HomeLook]); the numbers live in [HomeStyle], the battery is [BatteryLine]'s, what a double-tap
+ * opens [HomeTargets]'.
+ *
+ * @param look fixed for the page's life: the file is read again only by a "~restart", which
+ *   recreates the window.
  */
 internal class HomePage(
     private val activity: Activity,
+    private val look: HomeLook,
     private val onLaunch: (AppEntry) -> Unit,
     /** A long press: the system's App info, where the app's package is. */
     private val onAppInfo: (AppEntry) -> Unit,
@@ -37,20 +42,25 @@ internal class HomePage(
         intArrayOf(HomeStyle.withAlpha(color, HomeStyle.PRESSED_ALPHA), color),
     )
 
-    private val favorites = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    private val favorites = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = gravityOf(look.vertical, look.horizontal)
+    }
 
     /** The swipe frame asks it: while it can still scroll that way, a swipe scrolls it. */
     val scroller: ScrollView = ScrollView(activity).apply {
         isVerticalScrollBarEnabled = false
         overScrollMode = View.OVER_SCROLL_NEVER
         clipToPadding = false  // the outline reaches past the glyphs
+        // A short list fills the page, so "home align" can place it; a long one still scrolls.
+        isFillViewport = true
         addView(favorites, ViewGroup.LayoutParams(MATCH, WRAP))
     }
 
     private val targets = HomeTargets(activity)
     private val clock: OutlinedTextClock
     private val date: OutlinedTextClock
-    private val battery = BatteryLine(activity, textColor, outlinePx, outlineColor, onOpen = targets::openBatteryUsage)
+    private val battery = BatteryLine(activity, look.battery, textColor, outlinePx, outlineColor, onOpen = targets::openBatteryUsage)
 
     val view: LinearLayout
 
@@ -73,37 +83,37 @@ internal class HomePage(
     }
 
     init {
+        val infoPad = activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP)
         clock = OutlinedTextClock(activity).apply {
             format12Hour = localPattern("hmm")
             format24Hour = localPattern("Hmm")
-            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, HomeStyle.CLOCK_DP)
+            typeface = look.clock.typeface()
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.clock.sizeDp)
             outlined()
+            // Across only, as wide as the date's and the battery's, so the three start on one edge
+            // in any order; up and down the clock keeps Kolibri's lines.
+            setPadding(infoPad, 0, infoPad, 0)
             onDoubleTap(activity.getString(R.string.a11y_open_alarms), targets::openAlarms)
         }
-        val infoPad = activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP)
         date = OutlinedTextClock(activity).apply {
-            format12Hour = localPattern("EEEdMMM")
-            format24Hour = localPattern("EEEdMMM")
-            setTextSize(TypedValue.COMPLEX_UNIT_DIP, HomeStyle.INFO_DP)
+            val pattern = if (look.longDate) localPattern("EEEE") + "\n" + localPattern("ddMMMMyy") else localPattern("EEEdMMM")
+            format12Hour = pattern
+            format24Hour = pattern
+            typeface = look.date.typeface()
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.date.sizeDp)
             outlined()
             setPadding(infoPad, infoPad, infoPad, infoPad)
             onDoubleTap(activity.getString(R.string.a11y_open_calendar), targets::openCalendar)
         }
 
-        val infoRow = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(date, LinearLayout.LayoutParams(WRAP, WRAP))
-            battery.addTo(this)
-        }
         val timeContainer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.START
-            addView(clock, LinearLayout.LayoutParams(WRAP, WRAP))
-            addView(infoRow, LinearLayout.LayoutParams(WRAP, WRAP).apply {
-                topMargin = activity.dp(HomeStyle.INFO_ROW_TOP_MARGIN_DP)
-            })
+            look.order.forEachIndexed { i, items ->
+                addView(line(items), LinearLayout.LayoutParams(WRAP, WRAP).apply {
+                    if (i > 0) topMargin = activity.dp(HomeStyle.INFO_ROW_TOP_MARGIN_DP)
+                })
+            }
         }
 
         view = LinearLayout(activity).apply {
@@ -134,6 +144,20 @@ internal class HomePage(
         }
     }
 
+    /** One line of "home order": its items side by side, centred on each other. */
+    private fun line(items: List<HomeItem>) = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        for (item in items) {
+            val gap = if (childCount > 0) activity.dp(HomeStyle.INFO_GAP_DP) else 0
+            when (item) {
+                HomeItem.CLOCK -> addView(clock, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = gap })
+                HomeItem.DATE -> addView(date, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = gap })
+                HomeItem.BATTERY -> battery.addTo(this)
+            }
+        }
+    }
+
     /**
      * [loaded] false draws nothing, rather than flashing the "no favorites" hint on a cold start.
      * Listeners close over the entry, not a position, so a reload cannot redirect a tap.
@@ -157,16 +181,10 @@ internal class HomePage(
         }
 
         // With no favorites the loop below adds nothing: the hint is all there is.
-        val dm = activity.resources.displayMetrics
-        val textPx = HomeStyle.favoriteTextSizePx(
-            minPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, HomeStyle.INFO_DP, dm),
-            maxPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, HomeStyle.CLOCK_DP, dm) *
-                HomeStyle.MAX_FAVORITE_RELATIVE_TO_CLOCK,
-        )
-        val padV = HomeStyle.favoriteVerticalPaddingPx(textPx)
+        val textPx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, look.favorites.sizeDp, activity.resources.displayMetrics)
+        val padV = HomeStyle.favoriteVerticalPaddingPx(textPx, look.spacing)
         val padH = activity.dp(HomeStyle.FAVORITE_PADDING_H_DP)
-        // Bold, as Kolibri's favorites are by default.
-        val face = Typeface.DEFAULT_BOLD
+        val face = look.favorites.typeface()
         for (entry in favs) {
             favorites.addView(OutlinedTextView(activity).apply {
                 text = entry.label
@@ -209,5 +227,21 @@ internal class HomePage(
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+
+        /** Left and right as the page reads: start and end, swapped in a right-to-left language. */
+        fun gravityOf(vertical: VerticalAlign, horizontal: HorizontalAlign): Int =
+            when (vertical) {
+                VerticalAlign.TOP -> Gravity.TOP
+                VerticalAlign.CENTER -> Gravity.CENTER_VERTICAL
+                VerticalAlign.BOTTOM -> Gravity.BOTTOM
+            } or when (horizontal) {
+                HorizontalAlign.LEFT -> Gravity.START
+                HorizontalAlign.CENTER -> Gravity.CENTER_HORIZONTAL
+                HorizontalAlign.RIGHT -> Gravity.END
+            }
     }
 }
+
+/** The system font [TextLook] names, at its weight. */
+internal fun TextLook.typeface(): Typeface =
+    Typeface.create(Typeface.create(font.system, Typeface.NORMAL), weight.value, italic)

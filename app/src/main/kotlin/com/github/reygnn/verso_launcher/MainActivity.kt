@@ -98,6 +98,8 @@ class MainActivity : Activity() {
 
         homePage = HomePage(
             activity = this,
+            // The state's: a "~restart" that brings another one recreates this window.
+            look = state.look,
             onLaunch = { launcher.launch(it) },
             onAppInfo = { launcher.openAppInfo(it) },
             onOpenDrawer = { pageTurn.open() },

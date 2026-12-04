@@ -23,7 +23,9 @@ every app and every sigil command lives.
 ## The two pages
 
 **Front (home)** — Kolibri Launcher's home layout, with Kolibri's default settings, no
-keyboard, no prompt:
+keyboard, no prompt. Its fonts, sizes, the order of clock, date and battery and where the
+favorites sit can be changed in the config file ([Styles](#styles)); the list below is the
+default:
 
 - The clock (60dp, light) and below it the short date and the battery level, with a
   bolt while charging and a shield while battery protection holds the charge. **Double
@@ -108,7 +110,7 @@ keyboard, no prompt:
 
 ## The config file
 
-Favorites, hidden apps, custom names and tags live in a plain text file of yours, `config.txt`
+Favorites, hidden apps, custom names, tags and the front page's style live in a plain text file of yours, `config.txt`
 in Verso's own folder on the phone's storage. Verso reads it when it starts and at every
 `~restart`, and never writes it. Write it in any editor on a PC and put it there:
 
@@ -133,6 +135,7 @@ tag Firefox = web, browser
 - `hide` — not in the plain drawer (a search still finds it; a favorite always shows)
 - `name … = …` — your own name for an app; the last one given wins
 - `tag … = a, b` — its tags, lowercased and trimmed (`#` and `,` are dropped); they add up
+- `home … = …` — the front page's style ([Styles](#styles))
 
 An app is its name as the system shows it (`Gmail`, `Gmail (Work)` for a work copy), its package
 (`com.google.android.gm`: every app of it in your own profile) or its key
@@ -143,6 +146,48 @@ not understand is skipped (named in the system log, tag `Verso`, and by `~verify
 still counts. An app that is not installed is simply left out until it is; `~verify` names such
 lines too, since a typo looks the same.
 
+### Styles
+
+The `home` lines set how the front page looks. Without any, it is Kolibri's. A style is a block
+of them; keep several in your file and comment out all but one (most editors comment a block
+with Ctrl+/), then `~restart`. Both blocks below can be copied as they are:
+
+```
+# --- Kolibri: large light clock, date and battery below, bold favorites at the top ---
+home clock     = 60 light
+home date      = 18 regular short
+home battery   = 18 regular
+home favorites = 34.2 bold
+home spacing   = 0.6
+home order     = clock, date battery
+home align     = top left
+
+# --- Punkt: date, time and battery small at the top, light favorites at the bottom ---
+# home clock     = 20 medium
+# home date      = 20 medium long
+# home battery   = 20 medium
+# home favorites = 32 light
+# home spacing   = 0.15
+# home order     = date, clock, battery
+# home align     = bottom left
+```
+
+- `clock`, `date`, `battery`, `favorites` — the size in dp (8 to 200), then in any order a
+  weight (`thin`, `extralight`, `light`, `regular`, `medium`, `semibold`, `bold`, `extrabold`,
+  `black`), a font (`sans`, `serif`, `mono`, `condensed`) and `italic`. What a line leaves out is
+  Kolibri's for that text. The date also takes `short` (`Fri, 2 Jan`) or `long` (the weekday,
+  and below it the day, month and year), in the phone's language
+- `spacing` — the room above and below each favorite, as a share of its size (0 to 2)
+- `order` — the lines above the favorites, from the top: a comma starts a new line, a space puts
+  two side by side. One left out is not shown
+- `align` — where the favorites sit: `top`, `center` or `bottom`, then `left`, `center` or
+  `right` (swapped in a right-to-left language)
+
+The fonts are the phone's own: `sans` is its system font (on a Samsung the one chosen in its
+settings), and a weight it lacks shows as the nearest one it has. A line Verso does not
+understand is skipped and named by `~verify`, like any other; the same key given twice, the last
+line wins.
+
 What can go wrong around the config file, a result that comes later and moving to a new phone:
 `CAVEATS.md`.
 
@@ -150,9 +195,9 @@ What can go wrong around the config file, a result that comes later and moving t
 
 The front page is a port of Kolibri Launcher's home
 screen (`fragment_home.xml`, `HomeFavoritesAdapter`, `TextOutline`, the default layout
-values) to plain platform widgets — no AndroidX, no RecyclerView. Kolibri's adjustable
-settings (size, spacing, alignment, colours) are fixed at Kolibri's defaults; the numbers
-live in `HomeStyle.kt`. Not ported: the alarm/calendar indicators next to the clock and
+values) to plain platform widgets — no AndroidX, no RecyclerView. Kolibri's defaults are the
+numbers in `HomeStyle.kt`; sizes, fonts, spacing and alignment can be changed by the config
+file's `home` lines, colours not. Not ported: the alarm/calendar indicators next to the clock and
 the double-tap events dialog (they need calendar permission), and the left/right swipe
 actions.
 

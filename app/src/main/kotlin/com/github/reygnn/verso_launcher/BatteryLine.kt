@@ -16,10 +16,12 @@ import android.widget.LinearLayout
  * charge that runs or one the system holds back. Between [start] and [stop] it follows the
  * system's sticky broadcast; what the extras mean is [BatteryInfo]'s.
  *
+ * @param look the percentage's size and font; the icons keep theirs.
  * @param onOpen what a double-tap on the percentage does.
  */
 internal class BatteryLine(
     private val activity: Activity,
+    look: TextLook,
     textColor: Int,
     outlinePx: Float,
     outlineColor: Int,
@@ -27,7 +29,8 @@ internal class BatteryLine(
 ) {
     private val label = OutlinedTextView(activity).apply {
         text = BatteryInfo.UNKNOWN_LABEL
-        setTextSize(TypedValue.COMPLEX_UNIT_DIP, HomeStyle.INFO_DP)
+        setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.sizeDp)
+        typeface = look.typeface()
         setTextColor(textColor)  // no press dimming on a double-tap target
         setOutline(outlinePx, outlineColor)
         val pad = activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP)
@@ -44,9 +47,8 @@ internal class BatteryLine(
 
     /** The percentage and its two icons, in reading order, behind what [row] already holds. */
     fun addTo(row: LinearLayout) {
-        row.addView(label, LinearLayout.LayoutParams(WRAP, WRAP).apply {
-            marginStart = activity.dp(HomeStyle.INFO_GAP_DP)
-        })
+        val gap = if (row.childCount > 0) activity.dp(HomeStyle.INFO_GAP_DP) else 0
+        row.addView(label, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = gap })
         val iconSize = activity.dp(HomeStyle.ICON_SIZE_DP)
         row.addView(chargingIcon, LinearLayout.LayoutParams(iconSize, iconSize))
         row.addView(protectedIcon, LinearLayout.LayoutParams(iconSize, iconSize))

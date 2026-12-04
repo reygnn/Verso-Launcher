@@ -37,6 +37,8 @@ Pure logic
   ConfigTextTest           the config file the user writes: its lines, the apps they name
                            (key, package, folded label), readCapped (the file's
                            bounded read)
+  HomeLookTest             the "home" lines: Kolibri with none, the Punkt block, each key, every
+                           line that sets nothing a bad line
   ConfigFuzzTest           the file and the app labels at random, 500 seeds in eleven locales,
                            through what runs on main without a catch: no throw from the
                            parse to the rows, every line an entry or reported, every tag
@@ -86,6 +88,8 @@ The window (R)
   VerifyRowsTest           the words of each "~verify" row, and a wrapped row recycled as one line
   HomePageAccessibilityTest, HomePageStartGuardTest, HomePageLocaleTest
                            the home page: TalkBack, guarded intents, ar-EG digits
+  HomePageLookTest         the home page built from a HomeLook: the lines in order, sizes and
+                           weights, the favorites' alignment and spacing
   OutlinedViewsTest        the outlines drawn into a bitmap (native graphics): stroke under
                            the fill, colours given back, no redraw loop, the icon's layers
 
@@ -98,6 +102,7 @@ Source scans
                            comments. Each convention is a detector with a test of its own
                            on fixtures; this file is left out of the scans that would see
                            its fixtures
+  ReadmeStylesTest         every "home" line of README.md's styles parses
   CommentLinkTest          links in comments, KDoc or not, and code names in the Markdown
                            files that name code which is gone, or a test from code that ships
 ```

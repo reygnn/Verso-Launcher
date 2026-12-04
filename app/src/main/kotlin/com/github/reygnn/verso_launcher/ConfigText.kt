@@ -13,13 +13,16 @@ import java.util.Locale
  *     hide com.samsung.android.bixby.agent
  *     name com.google.android.apps.maps = Maps
  *     tag Firefox = web, browser
+ *     home favorites = 26 light
  *
  * The favorites keep the file's order. An app is named by its key ("package/class", with
  * "#serial" for another profile, hard rule 8), its package (every launcher activity of it in the
  * personal profile) or its system label as the system shows it ("Gmail (Work)" for a work copy),
  * matched folded (hard rule 9) and never by a custom name. A name or tag list given twice: the last
- * name wins, the tags add up.
+ * name wins, the tags add up. A "home" line sets the front page's look and names no app
+ * ([HomeLook]).
  *
+ * @property look the front page as the "home" lines set it; Kolibri's with none.
  * @property badLines the lines that are no entry; the rest of the file still counts.
  * @property refs every entry's line and the app it names, in file order, for [unresolved].
  */
@@ -28,6 +31,7 @@ internal data class ConfigText(
     val hidden: List<String> = emptyList(),
     val names: List<Pair<String, String>> = emptyList(),
     val tags: List<Pair<String, List<String>>> = emptyList(),
+    val look: HomeLook = HomeLook(),
     val badLines: List<ConfigLine> = emptyList(),
     val refs: List<ConfigRef> = emptyList(),
 ) {
@@ -39,10 +43,9 @@ internal data class ConfigText(
                 val line = raw.trim()
                 if (line.isEmpty() || line.startsWith('#')) return@forEachIndexed
                 val numbered = ConfigLine(i + 1, line)
-                val ref = lines.add(line)
-                if (ref == null) lines.bad += numbered else lines.refs += ConfigRef(numbered, ref)
+                if (!lines.add(numbered)) lines.bad += numbered
             }
-            return ConfigText(lines.favorites, lines.hidden, lines.names, lines.tags, lines.bad, lines.refs)
+            return ConfigText(lines.favorites, lines.hidden, lines.names, lines.tags, lines.look, lines.bad, lines.refs)
         }
 
         /**
@@ -100,6 +103,7 @@ internal data class ConfigText(
         private const val HIDE = "hide"
         private const val NAME = "name"
         private const val TAG = "tag"
+        private const val HOME = "home"
         private const val MAX_FILE_BYTES = 1024 * 1024
         private const val BOM = "\uFEFF"
         private val WHITESPACE = Regex("\\s+")
@@ -111,24 +115,35 @@ internal data class ConfigText(
         val hidden = ArrayList<String>()
         val names = ArrayList<Pair<String, String>>()
         val tags = ArrayList<Pair<String, List<String>>>()
+        var look = HomeLook()
         val bad = ArrayList<ConfigLine>()
         val refs = ArrayList<ConfigRef>()
 
-        /** The app [line] names, or null when it is no entry. */
-        fun add(line: String): String? {
-            val parts = line.split(WHITESPACE, limit = 2)
+        /** Whether [line] is an entry; one that names an app is kept in [refs] as well. */
+        fun add(line: ConfigLine): Boolean {
+            val parts = line.text.split(WHITESPACE, limit = 2)
             val rest = parts.getOrElse(1) { "" }
-            return when (parts[0].lowercase(Locale.ROOT)) {
-                FAV -> rest.takeIf { it.isNotEmpty() }?.also { favorites += it }
-                HIDE -> rest.takeIf { it.isNotEmpty() }?.also { hidden += it }
-                NAME -> split(rest)?.let { (ref, value) ->
-                    Labels.cleanName(value).takeIf { it.isNotEmpty() }?.let { names += ref to it; ref }
-                }
-                TAG -> split(rest)?.let { (ref, value) ->
-                    Labels.parseTags(value).takeIf { it.isNotEmpty() }?.let { tags += ref to it; ref }
-                }
-                else -> null
+            val keyword = parts[0].lowercase(Locale.ROOT)
+            if (keyword == HOME) {
+                look = split(rest)?.let { (key, value) -> look.with(key, value) } ?: return false
+                return true
             }
+            val ref = app(keyword, rest) ?: return false
+            refs += ConfigRef(line, ref)
+            return true
+        }
+
+        /** The app the line of [keyword] and [rest] names, or null when it is no entry. */
+        private fun app(keyword: String, rest: String): String? = when (keyword) {
+            FAV -> rest.takeIf { it.isNotEmpty() }?.also { favorites += it }
+            HIDE -> rest.takeIf { it.isNotEmpty() }?.also { hidden += it }
+            NAME -> split(rest)?.let { (ref, value) ->
+                Labels.cleanName(value).takeIf { it.isNotEmpty() }?.let { names += ref to it; ref }
+            }
+            TAG -> split(rest)?.let { (ref, value) ->
+                Labels.parseTags(value).takeIf { it.isNotEmpty() }?.let { tags += ref to it; ref }
+            }
+            else -> null
         }
     }
 

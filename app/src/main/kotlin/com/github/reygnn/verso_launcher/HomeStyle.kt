@@ -6,9 +6,10 @@ import java.util.Locale
 import kotlin.math.pow
 
 /**
- * The front page's look: Kolibri Launcher's home screen with its default settings baked in.
- * Sources: LayoutCalculator + AppConstants (sizes), dimens.xml (spacing),
- * ObserveUiColorsUseCase.calculateTonalShadowColor (outline), ClockDelegate (battery).
+ * The front page's look: Kolibri Launcher's home screen with its default settings, which the
+ * user's file may change line by line ([HomeLook]). Sources: LayoutCalculator + AppConstants
+ * (sizes), dimens.xml (spacing), ObserveUiColorsUseCase.calculateTonalShadowColor (outline),
+ * ClockDelegate (battery).
  */
 internal object HomeStyle {
 
@@ -26,8 +27,14 @@ internal object HomeStyle {
 
     // dp, not sp: at the largest font scale a 60sp clock wraps its AM/PM. The drawer keeps sp.
     const val CLOCK_DP = 60f
-    /** Also the smallest a favorite can be. */
+    /** The date and the battery; also the smallest a favorite of Kolibri's can be. */
     const val INFO_DP = 18f
+
+    // ---- What the file's "home" lines may set (HomeLook) ----------------------
+    const val MIN_TEXT_DP = 8f
+    const val MAX_TEXT_DP = 200f
+    /** At 2 a favorite's padding above and below is four times its text. */
+    const val MAX_SPACING = 2f
 
     // ---- The drawer (Sigil's sizes, sp: they follow the system font size) -----
     const val DRAWER_ROW_SP = 20f
@@ -59,13 +66,21 @@ internal object HomeStyle {
 
     const val DOUBLE_TAP_MS = 300L
 
-    /** [LAYOUT_SCALE] of the way from [minPx] to [maxPx]; a max below the min is lifted to it. */
-    fun favoriteTextSizePx(minPx: Float, maxPx: Float): Float {
-        val safeMin = minPx.coerceAtLeast(1f)
-        return safeMin + (maxPx.coerceAtLeast(safeMin) - safeMin) * LAYOUT_SCALE
+    /**
+     * [LAYOUT_SCALE] of the way from [min] to [max], in any one unit; a max below the min is
+     * lifted to it.
+     */
+    fun favoriteTextSize(min: Float, max: Float): Float {
+        val safeMin = min.coerceAtLeast(1f)
+        return safeMin + (max.coerceAtLeast(safeMin) - safeMin) * LAYOUT_SCALE
     }
 
-    fun favoriteVerticalPaddingPx(textSizePx: Float): Int = (textSizePx * VERTICAL_PADDING_FACTOR).toInt()
+    /** Kolibri's favorites: 34.2 dp, the way from the date's size to three quarters of the clock's. */
+    val FAVORITE_DP = favoriteTextSize(INFO_DP, CLOCK_DP * MAX_FAVORITE_RELATIVE_TO_CLOCK)
+
+    /** [spacing] of the text's size above a favorite and again below it. */
+    fun favoriteVerticalPaddingPx(textSizePx: Float, spacing: Float = VERTICAL_PADDING_FACTOR): Int =
+        (textSizePx * spacing).toInt()
 
     /** WCAG relative luminance; alpha is ignored. */
     fun luminance(argb: Int): Double {
@@ -94,6 +109,20 @@ internal object HomeStyle {
     fun withAlpha(color: Int, alpha: Int): Int = (color and 0x00FFFFFF) or (alpha.coerceIn(0, 255) shl 24)
 
     fun argb(a: Int, r: Int, g: Int, b: Int): Int = (a shl 24) or (r shl 16) or (g shl 8) or b
+}
+
+/** A font's weight as a "home" line names it ([HomeLook]): its name in lower case. */
+internal enum class FontWeight(val value: Int) {
+    THIN(100), EXTRALIGHT(200), LIGHT(300), REGULAR(400), MEDIUM(500), SEMIBOLD(600), BOLD(700), EXTRABOLD(800), BLACK(900)
+}
+
+/**
+ * A system font as a "home" line names it ([HomeLook]), and the family the system knows it by.
+ * Why: system fonts only, no font in the APK. [SANS] is the device's own font, on a Samsung the one
+ *   chosen in its settings.
+ */
+internal enum class FontFamily(val system: String) {
+    SANS("sans-serif"), SERIF("serif"), MONO("monospace"), CONDENSED("sans-serif-condensed")
 }
 
 internal enum class ChargeState { NONE, CHARGING, PROTECTED }

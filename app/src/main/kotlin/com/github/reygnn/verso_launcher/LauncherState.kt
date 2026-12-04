@@ -80,6 +80,9 @@ internal class LauncherState(
 
     @Volatile private var loadGeneration = 0
 
+    /** The front page as the file's "home" lines set it, fixed for this state's life like the text. */
+    val look: HomeLook get() = text.look
+
     /** What "~verify" says about the user's file, against the last list ([ConfigReport.findings]). */
     fun report(): List<ConfigFinding> =
         ConfigReport.findings(fileStatus, text, enumerated.takeIf { appsLoaded }, complete = lastLoadCommitted)

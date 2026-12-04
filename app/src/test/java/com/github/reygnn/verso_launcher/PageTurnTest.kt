@@ -62,7 +62,7 @@ class PageTurnTest {
     )
 
     private val home = HomePage(
-        activity, onLaunch = {}, onAppInfo = {}, onOpenDrawer = { pageTurn.open() }, onOpenRecents = { pageTurn.openRecents() },
+        activity, HomeLook(), onLaunch = {}, onAppInfo = {}, onOpenDrawer = { pageTurn.open() }, onOpenRecents = { pageTurn.openRecents() },
     )
 
     init {

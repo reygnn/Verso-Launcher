@@ -24,7 +24,7 @@ detekt {
 val dailyDriver = providers.gradleProperty("dailyDriver").map { it.isBlank() || it.toBoolean() }.getOrElse(false)
 
 // The tests that read files instead of code. When they run is described at sourceScanTest, below.
-val sourceScans = listOf("*.SourceGuardTest", "*.CommentLinkTest")
+val sourceScans = listOf("*.SourceGuardTest", "*.CommentLinkTest", "*.ReadmeStylesTest")
 
 android {
     namespace = "com.github.reygnn.verso_launcher"

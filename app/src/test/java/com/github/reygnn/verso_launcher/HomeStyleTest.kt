@@ -11,17 +11,22 @@ class HomeStyleTest {
 
     // ---- favorites size -------------------------------------------------------
 
-    @Test fun `default favorite size is Kolibri's 34_2sp at density 1`() {
+    @Test fun `default favorite size is Kolibri's 34_2dp`() {
         // min 18, max 60 * 0.75 = 45, scale 0.6 -> 18 + 27 * 0.6 = 34.2
-        assertEquals(34.2f, HomeStyle.favoriteTextSizePx(18f, 45f), 0.001f)
+        assertEquals(34.2f, HomeStyle.favoriteTextSize(18f, 45f), 0.001f)
+        assertEquals(34.2f, HomeStyle.FAVORITE_DP, 0.001f)
     }
 
     @Test fun `a max below the min is lifted to the min`() {
-        assertEquals(18f, HomeStyle.favoriteTextSizePx(18f, 10f), 0.001f)
+        assertEquals(18f, HomeStyle.favoriteTextSize(18f, 10f), 0.001f)
     }
 
     @Test fun `vertical padding is 0_6 of the text size, truncated`() {
         assertEquals(20, HomeStyle.favoriteVerticalPaddingPx(34.2f))
+    }
+
+    @Test fun `a look's spacing replaces the 0_6`() {
+        assertEquals(5, HomeStyle.favoriteVerticalPaddingPx(34.2f, spacing = 0.15f))
     }
 
     // ---- outline colour -------------------------------------------------------

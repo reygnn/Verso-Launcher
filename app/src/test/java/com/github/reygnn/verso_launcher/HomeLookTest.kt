@@ -1,0 +1,129 @@
+package com.github.reygnn.verso_launcher
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The front page's look as the file's "home" lines set it ([HomeLook]). */
+class HomeLookTest {
+
+    private fun look(text: String) = ConfigText.parse(text).look
+
+    private fun bad(text: String) = ConfigText.parse(text).badLines.map { it.text }
+
+    @Test fun `no home line is Kolibri's front page`() {
+        val kolibri = look("fav Firefox")
+        assertEquals(TextLook(60f, FontWeight.LIGHT), kolibri.clock)
+        assertEquals(TextLook(18f, FontWeight.REGULAR), kolibri.date)
+        assertEquals(TextLook(18f, FontWeight.REGULAR), kolibri.battery)
+        assertEquals(TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD), kolibri.favorites)
+        assertEquals(false, kolibri.longDate)
+        assertEquals(0.6f, kolibri.spacing)
+        assertEquals(listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY)), kolibri.order)
+        assertEquals(VerticalAlign.TOP to HorizontalAlign.LEFT, kolibri.vertical to kolibri.horizontal)
+    }
+
+    @Test fun `the Punkt block sets every part`() {
+        val punkt = look(
+            """
+            home clock     = 20 medium
+            home date      = 20 medium long
+            home battery   = 20 medium
+            home favorites = 32 light
+            home spacing   = 0.15
+            home order     = date, clock, battery
+            home align     = bottom left
+            """.trimIndent(),
+        )
+        assertEquals(
+            HomeLook(
+                clock = TextLook(20f, FontWeight.MEDIUM),
+                date = TextLook(20f, FontWeight.MEDIUM),
+                longDate = true,
+                battery = TextLook(20f, FontWeight.MEDIUM),
+                favorites = TextLook(32f, FontWeight.LIGHT),
+                spacing = 0.15f,
+                order = listOf(listOf(HomeItem.DATE), listOf(HomeItem.CLOCK), listOf(HomeItem.BATTERY)),
+                vertical = VerticalAlign.BOTTOM,
+                horizontal = HorizontalAlign.LEFT,
+            ),
+            punkt,
+        )
+    }
+
+    @Test fun `a text line takes weight, font and italic in any order, in any case`() {
+        assertEquals(TextLook(26.5f, FontWeight.THIN, FontFamily.SERIF, italic = true), look("home favorites = 26.5 Italic serif THIN").favorites)
+        assertEquals(TextLook(40f, FontWeight.BLACK, FontFamily.MONO), look("HOME Clock = 40 mono black").clock)
+        assertEquals(TextLook(18f, FontWeight.SEMIBOLD, FontFamily.CONDENSED), look("home battery = 18 condensed semibold").battery)
+    }
+
+    @Test fun `what a text line leaves out is Kolibri's for that text, not an earlier line's`() {
+        val look = look("home clock = 30 bold serif\nhome clock = 40\nhome favorites = 20")
+        assertEquals(TextLook(40f, FontWeight.LIGHT), look.clock)
+        assertEquals(TextLook(20f, FontWeight.BOLD), look.favorites)
+    }
+
+    @Test fun `the date is short unless its line says long, and the last line wins`() {
+        assertEquals(true, look("home date = 18 long").longDate)
+        assertEquals(false, look("home date = 18 long\nhome date = 18 short").longDate)
+        assertEquals(false, look("home date = 18 long\nhome date = 18").longDate)
+    }
+
+    @Test fun `order puts a comma between lines and a space between items of one, and one left out is not shown`() {
+        assertEquals(listOf(listOf(HomeItem.DATE, HomeItem.CLOCK)), look("home order = date clock").order)
+        assertEquals(listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.BATTERY)), look("home order = clock ,battery").order)
+    }
+
+    @Test fun `align is vertical then horizontal`() {
+        val look = look("home align = center right")
+        assertEquals(VerticalAlign.CENTER to HorizontalAlign.RIGHT, look.vertical to look.horizontal)
+    }
+
+    @Test fun `a home line that sets nothing is a bad line, and the look stays as it was`() {
+        val lines = listOf(
+            "home clock = big",
+            "home clock = 7",  // below the smallest
+            "home clock = 201",
+            "home clock = NaN",
+            "home clock = 20 bold light",  // two weights
+            "home clock = 20 italic italic",
+            "home clock = 20 comic",
+            "home clock = 20 long",  // only the date has a form
+            "home date = long",  // no size
+            "home date = 18 long short",
+            "home favorites",
+            "home favorites =",
+            "home = 20",
+            "home colour = white",
+            "home spacing = -0.1",
+            "home spacing = 2.5",
+            "home spacing = 0.5 0.5",
+            "home order = clock, clock",
+            "home order = clock,, date",
+            "home order = clock, weather",
+            "home align = bottom",
+            "home align = left bottom",
+            "home align = bottom left now",
+        )
+        for (line in lines) {
+            val text = ConfigText.parse("home clock = 30\n$line")
+            assertEquals(line, listOf(line), text.badLines.map { it.text })
+            assertEquals(line, TextLook(30f, FontWeight.LIGHT), text.look.clock)
+        }
+    }
+
+    @Test fun `the edges of size and spacing count`() {
+        assertEquals(8f, look("home clock = 8").clock.sizeDp)
+        assertEquals(200f, look("home clock = 200").clock.sizeDp)
+        assertEquals(0f, look("home spacing = 0").spacing)
+        assertEquals(2f, look("home spacing = 2").spacing)
+        assertTrue(bad("home spacing = 0\nhome spacing = 2").isEmpty())
+    }
+
+    @Test fun `a home line names no app`() {
+        val text = ConfigText.parse("home favorites = 30\nfav Firefox")
+        assertEquals(listOf("Firefox"), text.refs.map { it.ref })
+        assertTrue(ConfigText.unresolved(text, emptyList()).none { it.text.startsWith("home") })
+    }
+}
