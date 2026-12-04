@@ -159,8 +159,8 @@ with Ctrl+/), then `~restart`. Both blocks below can be copied as they are:
 ```
 # --- Kolibri: large light clock, date and battery below, bold favorites at the top ---
 home clock     = 60 light
-home date      = 18 regular short
-home battery   = 18 regular
+home date      = 20 regular short
+home battery   = 20 regular
 home favorites = 34.2 bold
 home spacing   = 0.4
 home gap       = 10
@@ -180,7 +180,8 @@ home align     = top left
 # home align     = bottom left
 ```
 
-- `clock`, `date`, `battery`, `favorites` — the size in dp (8 to 200), then in any order a
+- `clock`, `date`, `battery`, `favorites` — the size in dp (clock, date and battery 20 to 200,
+  never smaller than the charge icons; favorites 8 to 200), then in any order a
   weight (`thin`, `extralight`, `light`, `regular`, `medium`, `semibold`, `bold`, `extrabold`,
   `black`, or a number from 1 to 1000: `light` is 300, `regular` 400), a font (`sans`, `serif`, `mono`, `condensed`) and `italic`. What a line leaves out is
   Kolibri's for that text. The date also takes `short` (`Fri, 2 Jan`) or `long` (the weekday,

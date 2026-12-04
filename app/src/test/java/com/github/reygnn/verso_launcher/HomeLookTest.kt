@@ -15,8 +15,8 @@ class HomeLookTest {
     @Test fun `no home line is Kolibri's front page`() {
         val kolibri = look("fav Firefox")
         assertEquals(TextLook(60f, FontWeight.LIGHT), kolibri.clock)
-        assertEquals(TextLook(18f, FontWeight.REGULAR), kolibri.date)
-        assertEquals(TextLook(18f, FontWeight.REGULAR), kolibri.battery)
+        assertEquals(TextLook(20f, FontWeight.REGULAR), kolibri.date)
+        assertEquals(TextLook(20f, FontWeight.REGULAR), kolibri.battery)
         assertEquals(TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD), kolibri.favorites)
         assertEquals(false, kolibri.longDate)
         assertEquals(0.4f, kolibri.spacing)
@@ -61,7 +61,7 @@ class HomeLookTest {
     @Test fun `a text line takes weight, font and italic in any order, in any case`() {
         assertEquals(TextLook(26.5f, FontWeight.THIN, FontFamily.SERIF, italic = true), look("home favorites = 26.5 Italic serif THIN").favorites)
         assertEquals(TextLook(40f, FontWeight.BLACK, FontFamily.MONO), look("HOME Clock = 40 mono black").clock)
-        assertEquals(TextLook(18f, FontWeight.SEMIBOLD, FontFamily.CONDENSED), look("home battery = 18 condensed semibold").battery)
+        assertEquals(TextLook(22f, FontWeight.SEMIBOLD, FontFamily.CONDENSED), look("home battery = 22 condensed semibold").battery)
     }
 
     @Test fun `a weight can be a number from 1 to 1000`() {
@@ -77,9 +77,9 @@ class HomeLookTest {
     }
 
     @Test fun `the date is short unless its line says long, and the last line wins`() {
-        assertEquals(true, look("home date = 18 long").longDate)
-        assertEquals(false, look("home date = 18 long\nhome date = 18 short").longDate)
-        assertEquals(false, look("home date = 18 long\nhome date = 18").longDate)
+        assertEquals(true, look("home date = 20 long").longDate)
+        assertEquals(false, look("home date = 20 long\nhome date = 20 short").longDate)
+        assertEquals(false, look("home date = 20 long\nhome date = 20").longDate)
     }
 
     @Test fun `order puts a comma between lines and a space between items of one, and one left out is not shown`() {
@@ -95,7 +95,9 @@ class HomeLookTest {
     @Test fun `a home line that sets nothing is a bad line, and the look stays as it was`() {
         val lines = listOf(
             "home clock = big",
-            "home clock = 7",  // below the smallest
+            "home clock = 19.9",  // below the charge icons
+            "home date = 19 long",
+            "home battery = 18",
             "home clock = 201",
             "home clock = NaN",
             "home clock = 20 bold light",  // two weights
@@ -118,7 +120,7 @@ class HomeLookTest {
             "home clock = 20 comic",
             "home clock = 20 long",  // only the date has a form
             "home date = long",  // no size
-            "home date = 18 long short",
+            "home date = 20 long short",
             "home favorites",
             "home favorites =",
             "home = 20",
@@ -149,7 +151,11 @@ class HomeLookTest {
     }
 
     @Test fun `the edges of size and spacing count`() {
-        assertEquals(8f, look("home clock = 8").clock.sizeDp)
+        assertEquals(20f, look("home clock = 20").clock.sizeDp)
+        assertEquals(20f, look("home date = 20").date.sizeDp)
+        assertEquals(20f, look("home battery = 20").battery.sizeDp)
+        assertEquals(8f, look("home favorites = 8").favorites.sizeDp)
+        assertEquals(listOf("home favorites = 7.9"), bad("home favorites = 7.9"))
         assertEquals(200f, look("home clock = 200").clock.sizeDp)
         assertEquals(0f, look("home spacing = 0").spacing)
         assertEquals(2f, look("home spacing = 2").spacing)

@@ -7,8 +7,8 @@ import java.util.Locale
  * With no such line it is Kolibri's, the defaults in [HomeStyle]. Pure.
  *
  *     home clock     = 60 light
- *     home date      = 18 regular short
- *     home battery   = 18 regular
+ *     home date      = 20 regular short
+ *     home battery   = 20 regular
  *     home favorites = 34.2 bold
  *     home spacing   = 0.4
  *     home gap       = 10
@@ -16,7 +16,8 @@ import java.util.Locale
  *     home order     = clock, date battery
  *     home align     = top left
  *
- * A text's line is its size in dp, then in any order a weight (a name of [FontWeight] or a number
+ * A text's line is its size in dp (clock, date and battery from [HomeStyle.MIN_INFO_DP], the
+ * favorites from [HomeStyle.MIN_TEXT_DP]), then in any order a weight (a name of [FontWeight] or a number
  * from 1 to 1000), a font
  * ([FontFamily]) and "italic"; the date's also "short" (one line) or "long" (the weekday, and the
  * date with its month and year below). What a line leaves out is Kolibri's for that text, not an
@@ -55,7 +56,7 @@ internal data class HomeLook(
     private fun date(words: List<String>): HomeLook? {
         val forms = words.filter { it == SHORT || it == LONG }
         if (forms.size > 1) return null
-        val text = text(words - forms.toSet(), KOLIBRI_INFO) ?: return null
+        val text = text(words - forms.toSet(), KOLIBRI_INFO, HomeStyle.MIN_INFO_DP) ?: return null
         return copy(date = text, longDate = forms.firstOrNull() == LONG)
     }
 
@@ -74,17 +75,17 @@ internal data class HomeLook(
 
     companion object {
         private val KOLIBRI_CLOCK = TextLook(HomeStyle.CLOCK_DP, FontWeight.LIGHT)
-        private val KOLIBRI_INFO = TextLook(HomeStyle.INFO_DP, FontWeight.REGULAR)
+        private val KOLIBRI_INFO = TextLook(HomeStyle.MIN_INFO_DP, FontWeight.REGULAR)
         private val KOLIBRI_FAVORITES = TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD)
         private val KOLIBRI_MARGIN = PageMargin(HomeStyle.PAGE_PADDING_DP.toFloat(), HomeStyle.TOP_MARGIN_DP, HomeStyle.PAGE_PADDING_DP.toFloat())
         private val KOLIBRI_ORDER = listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY))
 
         /** Each key of a "home" line, and what it makes of the line's words (and its whole value). */
         private val KEYS: Map<String, HomeLook.(words: List<String>, value: String) -> HomeLook?> = mapOf(
-            "clock" to { words, _ -> text(words, KOLIBRI_CLOCK)?.let { copy(clock = it) } },
+            "clock" to { words, _ -> text(words, KOLIBRI_CLOCK, HomeStyle.MIN_INFO_DP)?.let { copy(clock = it) } },
             "date" to { words, _ -> date(words) },
-            "battery" to { words, _ -> text(words, KOLIBRI_INFO)?.let { copy(battery = it) } },
-            "favorites" to { words, _ -> text(words, KOLIBRI_FAVORITES)?.let { copy(favorites = it) } },
+            "battery" to { words, _ -> text(words, KOLIBRI_INFO, HomeStyle.MIN_INFO_DP)?.let { copy(battery = it) } },
+            "favorites" to { words, _ -> text(words, KOLIBRI_FAVORITES, HomeStyle.MIN_TEXT_DP)?.let { copy(favorites = it) } },
             "spacing" to { words, _ -> number(words, HomeStyle.MAX_SPACING)?.let { copy(spacing = it) } },
             "gap" to { words, _ -> number(words, HomeStyle.MAX_GAP_DP)?.let { copy(gap = it) } },
             "margin" to { words, _ -> margin(words) },
@@ -113,9 +114,9 @@ internal data class HomeLook(
         /** The one word of [words] as a number from 0 to [max], or null. */
         private fun number(words: List<String>, max: Float): Float? = words.singleOrNull()?.let { number(it, max) }
 
-        /** A text's line: its size first, then each of weight, font and "italic" at most once. */
-        private fun text(words: List<String>, base: TextLook): TextLook? {
-            val size = words.firstOrNull()?.let(::decimal)?.takeIf { it in HomeStyle.MIN_TEXT_DP..HomeStyle.MAX_TEXT_DP } ?: return null
+        /** A text's line: its size first, from [min], then each of weight, font and "italic" at most once. */
+        private fun text(words: List<String>, base: TextLook, min: Float): TextLook? {
+            val size = words.firstOrNull()?.let(::decimal)?.takeIf { it in min..HomeStyle.MAX_TEXT_DP } ?: return null
             var weight: Int? = null
             var font: FontFamily? = null
             var italic = false

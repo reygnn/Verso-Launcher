@@ -27,11 +27,17 @@ internal object HomeStyle {
 
     // dp, not sp: at the largest font scale a 60sp clock wraps its AM/PM. The drawer keeps sp.
     const val CLOCK_DP = 60f
-    /** The date and the battery; also the smallest a favorite of Kolibri's can be. */
+    /** Kolibri's date and battery: the smallest a favorite of Kolibri's can be, and the empty hint. */
     const val INFO_DP = 18f
 
     // ---- What the file's "home" lines may set (HomeLook) ----------------------
+    /** The favorites' smallest. */
     const val MIN_TEXT_DP = 8f
+    /**
+     * The smallest clock, date and battery, and Verso's date and battery: the charge icons' glyph.
+     * Why: the small text is never smaller than the icons beside it.
+     */
+    const val MIN_INFO_DP = (ICON_SIZE_DP - 2 * ICON_PADDING_DP).toFloat()
     const val MAX_TEXT_DP = 200f
     /** At 2 a favorite's padding above and below is four times its text. */
     const val MAX_SPACING = 2f
