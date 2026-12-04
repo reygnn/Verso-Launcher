@@ -16,7 +16,8 @@ import java.util.Locale
  *     home order     = clock, date battery
  *     home align     = top left
  *
- * A text's line is its size in dp, then in any order a weight ([FontWeight]), a font
+ * A text's line is its size in dp, then in any order a weight (a name of [FontWeight] or a number
+ * from 1 to 1000), a font
  * ([FontFamily]) and "italic"; the date's also "short" (one line) or "long" (the weekday, and the
  * date with its month and year below). What a line leaves out is Kolibri's for that text, not an
  * earlier line's. "spacing" is a favorite's padding above and again below, as a share of its text
@@ -103,11 +104,12 @@ internal data class HomeLook(
         /** A text's line: its size first, then each of weight, font and "italic" at most once. */
         private fun text(words: List<String>, base: TextLook): TextLook? {
             val size = words.firstOrNull()?.toFloatOrNull()?.takeIf { it in HomeStyle.MIN_TEXT_DP..HomeStyle.MAX_TEXT_DP } ?: return null
-            var weight: FontWeight? = null
+            var weight: Int? = null
             var font: FontFamily? = null
             var italic = false
             for (word in words.drop(1)) {
-                val w = FontWeight.entries.find { it.name.lowercase(Locale.ROOT) == word }
+                val w = FontWeight.entries.find { it.name.lowercase(Locale.ROOT) == word }?.value
+                    ?: word.toIntOrNull()?.takeIf { it in 1..HomeStyle.MAX_WEIGHT }
                 val f = FontFamily.entries.find { it.name.lowercase(Locale.ROOT) == word }
                 when {
                     w != null && weight == null -> weight = w
@@ -131,13 +133,16 @@ internal data class HomeLook(
     }
 }
 
-/** One text of the front page: its size in dp, its weight and font, upright or italic. */
+/** One text of the front page: its size in dp, its weight (1 to 1000) and font, upright or italic. */
 internal data class TextLook(
     val sizeDp: Float,
-    val weight: FontWeight,
+    val weight: Int,
     val font: FontFamily = FontFamily.SANS,
     val italic: Boolean = false,
-)
+) {
+    constructor(sizeDp: Float, weight: FontWeight, font: FontFamily = FontFamily.SANS, italic: Boolean = false) :
+        this(sizeDp, weight.value, font, italic)
+}
 
 /** The page's room in dp past the system bars: left and right, above the first line, at the bottom. */
 internal data class PageMargin(val sides: Float, val top: Float, val bottom: Float) {

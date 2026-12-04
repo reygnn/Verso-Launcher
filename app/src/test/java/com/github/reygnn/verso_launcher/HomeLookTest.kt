@@ -64,6 +64,12 @@ class HomeLookTest {
         assertEquals(TextLook(18f, FontWeight.SEMIBOLD, FontFamily.CONDENSED), look("home battery = 18 condensed semibold").battery)
     }
 
+    @Test fun `a weight can be a number from 1 to 1000`() {
+        assertEquals(TextLook(20f, 350), look("home date = 20 350 long").date)
+        assertEquals(1, look("home clock = 20 1").clock.weight)
+        assertEquals(1000, look("home clock = 20 1000").clock.weight)
+    }
+
     @Test fun `what a text line leaves out is Kolibri's for that text, not an earlier line's`() {
         val look = look("home clock = 30 bold serif\nhome clock = 40\nhome favorites = 20")
         assertEquals(TextLook(40f, FontWeight.LIGHT), look.clock)
@@ -93,6 +99,10 @@ class HomeLookTest {
             "home clock = 201",
             "home clock = NaN",
             "home clock = 20 bold light",  // two weights
+            "home clock = 20 350 light",
+            "home clock = 20 0",
+            "home clock = 20 1001",
+            "home clock = 20 350.5",
             "home clock = 20 italic italic",
             "home clock = 20 comic",
             "home clock = 20 long",  // only the date has a form

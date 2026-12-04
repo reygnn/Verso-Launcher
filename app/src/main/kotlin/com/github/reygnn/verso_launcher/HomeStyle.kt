@@ -35,6 +35,8 @@ internal object HomeStyle {
     const val MAX_TEXT_DP = 200f
     /** At 2 a favorite's padding above and below is four times its text. */
     const val MAX_SPACING = 2f
+    /** Typeface.create takes weights from 1 to 1000. */
+    const val MAX_WEIGHT = 1000
     const val MAX_GAP_DP = 100f
     const val MAX_MARGIN_DP = 200f
     /** Kolibri's room between the clock and the date line: the margin and the date's touch padding. */

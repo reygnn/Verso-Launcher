@@ -60,7 +60,14 @@ internal class HomePage(
     private val targets = HomeTargets(activity)
     private val clock: OutlinedTextClock
     private val date: OutlinedTextClock
-    private val battery = BatteryLine(activity, look.battery, textColor, outlinePx, outlineColor, onOpen = targets::openBatteryUsage)
+    /**
+     * The touch padding above and below clock, date and battery: Kolibri's, or half of "home gap"
+     * where that is less.
+     * Why: two lines' targets then meet at most and never overlap, and the gap stays the gap.
+     */
+    private val padV = minOf(activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP), px(look.gap) / 2)
+
+    private val battery = BatteryLine(activity, look.battery, padV, textColor, outlinePx, outlineColor, onOpen = targets::openBatteryUsage)
 
     val view: LinearLayout
 
@@ -92,7 +99,7 @@ internal class HomePage(
             outlined()
             // The date's and the battery's, so the three start on one edge in any order and
             // "home gap" is the same between any two lines.
-            setPadding(infoPad, infoPad, infoPad, infoPad)
+            setPadding(infoPad, padV, infoPad, padV)
             onDoubleTap(activity.getString(R.string.a11y_open_alarms), targets::openAlarms)
         }
         date = OutlinedTextClock(activity).apply {
@@ -102,16 +109,15 @@ internal class HomePage(
             typeface = look.date.typeface()
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.date.sizeDp)
             outlined()
-            setPadding(infoPad, infoPad, infoPad, infoPad)
+            setPadding(infoPad, padV, infoPad, padV)
             onDoubleTap(activity.getString(R.string.a11y_open_calendar), targets::openCalendar)
         }
 
         val timeContainer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.START
-            // Negative where the gap is less than two touch paddings: the targets overlap, the text
-            // does not.
-            val lineMargin = px(look.gap) - 2 * infoPad
+            // Never negative: padV is at most half the gap.
+            val lineMargin = px(look.gap) - 2 * padV
             look.order.forEachIndexed { i, items ->
                 addView(line(items), LinearLayout.LayoutParams(WRAP, WRAP).apply {
                     if (i > 0) topMargin = lineMargin
@@ -124,7 +130,7 @@ internal class HomePage(
             fitsSystemWindows = false
             // To the first line's text box: its touch padding reaches into the margin.
             addView(timeContainer, LinearLayout.LayoutParams(WRAP, WRAP).apply {
-                topMargin = px(look.margin.top) - infoPad
+                topMargin = px(look.margin.top) - padV
             })
             addView(scroller, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
                 topMargin = activity.dp(HomeStyle.FAVORITES_TOP_MARGIN_DP)
@@ -251,4 +257,4 @@ internal class HomePage(
 
 /** The system font [TextLook] names, at its weight. */
 internal fun TextLook.typeface(): Typeface =
-    Typeface.create(Typeface.create(font.system, Typeface.NORMAL), weight.value, italic)
+    Typeface.create(Typeface.create(font.system, Typeface.NORMAL), weight, italic)

@@ -17,11 +17,13 @@ import android.widget.LinearLayout
  * system's sticky broadcast; what the extras mean is [BatteryInfo]'s.
  *
  * @param look the percentage's size and font; the icons keep theirs.
+ * @param padV the percentage's touch padding above and below, the page's for its lines.
  * @param onOpen what a double-tap on the percentage does.
  */
 internal class BatteryLine(
     private val activity: Activity,
     look: TextLook,
+    padV: Int,
     textColor: Int,
     outlinePx: Float,
     outlineColor: Int,
@@ -34,7 +36,7 @@ internal class BatteryLine(
         setTextColor(textColor)  // no press dimming on a double-tap target
         setOutline(outlinePx, outlineColor)
         val pad = activity.dp(HomeStyle.INFO_TOUCH_PADDING_DP)
-        setPadding(pad, pad, pad, pad)
+        setPadding(pad, padV, pad, padV)
         onDoubleTap(activity.getString(R.string.a11y_open_battery), onOpen)
     }
     private val chargingIcon = stateIcon(R.drawable.ic_bolt_outlined, textColor, outlineColor)

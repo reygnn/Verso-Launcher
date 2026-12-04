@@ -178,11 +178,12 @@ home align     = top left
 
 - `clock`, `date`, `battery`, `favorites` — the size in dp (8 to 200), then in any order a
   weight (`thin`, `extralight`, `light`, `regular`, `medium`, `semibold`, `bold`, `extrabold`,
-  `black`), a font (`sans`, `serif`, `mono`, `condensed`) and `italic`. What a line leaves out is
+  `black`, or a number from 1 to 1000: `light` is 300, `regular` 400), a font (`sans`, `serif`, `mono`, `condensed`) and `italic`. What a line leaves out is
   Kolibri's for that text. The date also takes `short` (`Fri, 2 Jan`) or `long` (the weekday,
   and below it the day, month and year), in the phone's language
 - `spacing` — the room above and below each favorite, as a share of its size (0 to 2)
-- `gap` — the room in dp between two lines of clock, date and battery (0 to 100)
+- `gap` — the room in dp between two lines of clock, date and battery (0 to 100). Below 12 their
+  double-tap areas shrink with it, so they meet but never overlap
 - `margin` — the page's room in dp from the screen's edges: left and right, then above the first
   line, then at the bottom (each 0 to 200)
 - `order` — the lines above the favorites, from the top: a comma starts a new line, a space puts

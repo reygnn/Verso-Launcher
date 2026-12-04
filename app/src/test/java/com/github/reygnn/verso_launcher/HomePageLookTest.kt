@@ -114,15 +114,27 @@ class HomePageLookTest {
         assertEquals(px(42f), page.view.paddingTop + (time.layoutParams as LinearLayout.LayoutParams).topMargin + first.paddingTop)
     }
 
-    @Test fun `gap is the room between two lines, their touch padding left out`() {
-        for (gap in listOf(0f, 10f, 30f)) {
+    @Test fun `gap is the room between two lines, their touch padding left out, and the targets never overlap`() {
+        val battery = { page: HomePage -> page.view.collect<TextView>().first { it.text.toString() == BatteryInfo.UNKNOWN_LABEL } }
+        // 12 dp is two of Kolibri's touch paddings: below it they shrink, at and above it they stay.
+        for (gap in listOf(0f, 5f, 10f, 11.9f, 12f, 30f)) {
             val page = page(HomeLook(gap = gap))
             val time = page.view.getChildAt(0) as LinearLayout
             val above = page.clocks()[0]  // the clock, alone on Kolibri's first line
             val below = page.clocks()[1]  // the date, first on the second line
             val margin = (time.getChildAt(1).layoutParams as LinearLayout.LayoutParams).topMargin
             assertEquals("gap $gap", px(gap), above.paddingBottom + margin + below.paddingTop)
+            assertTrue("gap $gap overlaps", margin >= 0)
+            val padV = minOf(px(6f), px(gap) / 2)
+            for (view in listOf(above, below, battery(page))) {
+                assertEquals("gap $gap", padV to padV, view.paddingTop to view.paddingBottom)
+            }
         }
+    }
+
+    @Test fun `a weight by number reaches the font`() {
+        val page = page(HomeLook(clock = TextLook(20f, 350)))
+        assertEquals(350, page.clocks()[0].typeface.weight)
     }
 
     @Test fun `spacing pads each favorite above and below`() {
