@@ -10,7 +10,7 @@ import java.util.Locale
  *     home date      = 18 regular short
  *     home battery   = 18 regular
  *     home favorites = 34.2 bold
- *     home spacing   = 0.6
+ *     home spacing   = 0.4
  *     home gap       = 10
  *     home margin    = 24 72 24
  *     home order     = clock, date battery

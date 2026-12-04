@@ -19,7 +19,7 @@ class HomeLookTest {
         assertEquals(TextLook(18f, FontWeight.REGULAR), kolibri.battery)
         assertEquals(TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD), kolibri.favorites)
         assertEquals(false, kolibri.longDate)
-        assertEquals(0.6f, kolibri.spacing)
+        assertEquals(0.4f, kolibri.spacing)
         assertEquals(10f, kolibri.gap)
         assertEquals(PageMargin(24f, 72f, 24f), kolibri.margin)
         assertEquals(listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY)), kolibri.order)

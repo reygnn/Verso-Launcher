@@ -21,11 +21,11 @@ class HomeStyleTest {
         assertEquals(18f, HomeStyle.favoriteTextSize(18f, 10f), 0.001f)
     }
 
-    @Test fun `vertical padding is 0_6 of the text size, truncated`() {
-        assertEquals(20, HomeStyle.favoriteVerticalPaddingPx(34.2f))
+    @Test fun `vertical padding is 0_4 of the text size, truncated`() {
+        assertEquals(13, HomeStyle.favoriteVerticalPaddingPx(34.2f))
     }
 
-    @Test fun `a look's spacing replaces the 0_6`() {
+    @Test fun `a look's spacing replaces the 0_4`() {
         assertEquals(5, HomeStyle.favoriteVerticalPaddingPx(34.2f, spacing = 0.15f))
     }
 

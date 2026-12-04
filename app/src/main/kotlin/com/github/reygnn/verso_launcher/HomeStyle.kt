@@ -55,7 +55,11 @@ internal object HomeStyle {
     /** Kolibri's size slider (0..2) at its default, baked in: Verso has no slider. */
     const val LAYOUT_SCALE = 0.6f
     const val MAX_FAVORITE_RELATIVE_TO_CLOCK = 0.75f
-    const val VERTICAL_PADDING_FACTOR = 0.6f
+    /**
+     * A favorite's padding above and below as a share of its text. Kolibri had 0.6; at 0.4 eight
+     * favorites fit a phone (a Galaxy A17: seven at 0.6, the eighth cut, December 2026).
+     */
+    const val VERTICAL_PADDING_FACTOR = 0.4f
     const val OUTLINE_DP = 2f
     const val PRESSED_ALPHA = 180
     const val TEXT_COLOR = 0xFFFFFFFF.toInt()
