@@ -90,9 +90,9 @@ internal class HomePage(
             typeface = look.clock.typeface()
             setTextSize(TypedValue.COMPLEX_UNIT_DIP, look.clock.sizeDp)
             outlined()
-            // Across only, as wide as the date's and the battery's, so the three start on one edge
-            // in any order; up and down the clock keeps Kolibri's lines.
-            setPadding(infoPad, 0, infoPad, 0)
+            // The date's and the battery's, so the three start on one edge in any order and
+            // "home gap" is the same between any two lines.
+            setPadding(infoPad, infoPad, infoPad, infoPad)
             onDoubleTap(activity.getString(R.string.a11y_open_alarms), targets::openAlarms)
         }
         date = OutlinedTextClock(activity).apply {
@@ -109,9 +109,12 @@ internal class HomePage(
         val timeContainer = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.START
+            // Negative where the gap is less than two touch paddings: the targets overlap, the text
+            // does not.
+            val lineMargin = px(look.gap) - 2 * infoPad
             look.order.forEachIndexed { i, items ->
                 addView(line(items), LinearLayout.LayoutParams(WRAP, WRAP).apply {
-                    if (i > 0) topMargin = activity.dp(HomeStyle.INFO_ROW_TOP_MARGIN_DP)
+                    if (i > 0) topMargin = lineMargin
                 })
             }
         }
@@ -119,20 +122,22 @@ internal class HomePage(
         view = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             fitsSystemWindows = false
+            // To the first line's text box: its touch padding reaches into the margin.
             addView(timeContainer, LinearLayout.LayoutParams(WRAP, WRAP).apply {
-                topMargin = activity.dp(HomeStyle.CLOCK_TOP_MARGIN_DP)
+                topMargin = px(look.margin.top) - infoPad
             })
             addView(scroller, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
                 topMargin = activity.dp(HomeStyle.FAVORITES_TOP_MARGIN_DP)
             })
             // Cutout too: Android 16 ignores the portrait lock on large screens. IgnoringVisibility
             // (hard rule 12), or the page would jump with every page turn.
-            val pad = activity.dp(HomeStyle.PAGE_PADDING_DP)
+            val sides = px(look.margin.sides)
+            val bottom = px(look.margin.bottom)
             setOnApplyWindowInsetsListener { v, insets ->
                 val i = insets.getInsetsIgnoringVisibility(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()
                 )
-                v.setPadding(i.left + pad, i.top + pad, i.right + pad, i.bottom + pad)
+                v.setPadding(i.left + sides, i.top, i.right + sides, i.bottom + bottom)
                 insets
             }
             // The swipes are invisible to a screen reader: the page itself is a stop (a touch on an
@@ -203,6 +208,8 @@ internal class HomePage(
             }, LinearLayout.LayoutParams(WRAP, WRAP))
         }
     }
+
+    private fun px(dp: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, activity.resources.displayMetrics).toInt()
 
     fun scrollToTop() = scroller.smoothScrollTo(0, 0)
 

@@ -100,6 +100,31 @@ class HomePageLookTest {
         assertEquals(Gravity.TOP or Gravity.START, (page(HomeLook()).scroller.getChildAt(0) as LinearLayout).gravity)
     }
 
+    private fun px(dp: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, activity.resources.displayMetrics).toInt()
+
+    @Test fun `margin pads the page at the sides and the bottom, and sets the first line's text box from the top`() {
+        val page = page(HomeLook(margin = PageMargin(38f, 42f, 20f)))
+        page.view.requestApplyInsets()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(px(38f), page.view.paddingLeft)
+        assertEquals(px(38f), page.view.paddingRight)
+        assertEquals(px(20f), page.view.paddingBottom)
+        val time = page.view.getChildAt(0)
+        val first = page.clocks()[0]
+        assertEquals(px(42f), page.view.paddingTop + (time.layoutParams as LinearLayout.LayoutParams).topMargin + first.paddingTop)
+    }
+
+    @Test fun `gap is the room between two lines, their touch padding left out`() {
+        for (gap in listOf(0f, 10f, 30f)) {
+            val page = page(HomeLook(gap = gap))
+            val time = page.view.getChildAt(0) as LinearLayout
+            val above = page.clocks()[0]  // the clock, alone on Kolibri's first line
+            val below = page.clocks()[1]  // the date, first on the second line
+            val margin = (time.getChildAt(1).layoutParams as LinearLayout.LayoutParams).topMargin
+            assertEquals("gap $gap", px(gap), above.paddingBottom + margin + below.paddingTop)
+        }
+    }
+
     @Test fun `spacing pads each favorite above and below`() {
         val page = page(HomeLook(favorites = TextLook(30f, FontWeight.BOLD), spacing = 0.2f))
         page.render(listOf(testApp("a/b", "Alpha")), loaded = true)

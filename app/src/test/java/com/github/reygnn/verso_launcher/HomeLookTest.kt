@@ -20,6 +20,8 @@ class HomeLookTest {
         assertEquals(TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD), kolibri.favorites)
         assertEquals(false, kolibri.longDate)
         assertEquals(0.6f, kolibri.spacing)
+        assertEquals(10f, kolibri.gap)
+        assertEquals(PageMargin(24f, 72f, 24f), kolibri.margin)
         assertEquals(listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY)), kolibri.order)
         assertEquals(VerticalAlign.TOP to HorizontalAlign.LEFT, kolibri.vertical to kolibri.horizontal)
     }
@@ -32,6 +34,8 @@ class HomeLookTest {
             home battery   = 20 medium
             home favorites = 32 light
             home spacing   = 0.15
+            home gap       = 0
+            home margin    = 38 42 24
             home order     = date, clock, battery
             home align     = bottom left
             """.trimIndent(),
@@ -44,6 +48,8 @@ class HomeLookTest {
                 battery = TextLook(20f, FontWeight.MEDIUM),
                 favorites = TextLook(32f, FontWeight.LIGHT),
                 spacing = 0.15f,
+                gap = 0f,
+                margin = PageMargin(38f, 42f, 24f),
                 order = listOf(listOf(HomeItem.DATE), listOf(HomeItem.CLOCK), listOf(HomeItem.BATTERY)),
                 vertical = VerticalAlign.BOTTOM,
                 horizontal = HorizontalAlign.LEFT,
@@ -99,6 +105,13 @@ class HomeLookTest {
             "home spacing = -0.1",
             "home spacing = 2.5",
             "home spacing = 0.5 0.5",
+            "home gap = -1",
+            "home gap = 100.5",
+            "home gap = 4 4",
+            "home margin = 24 72",
+            "home margin = 24 72 24 24",
+            "home margin = 24 201 24",
+            "home margin = 24 -1 24",
             "home order = clock, clock",
             "home order = clock,, date",
             "home order = clock, weather",
@@ -119,6 +132,8 @@ class HomeLookTest {
         assertEquals(0f, look("home spacing = 0").spacing)
         assertEquals(2f, look("home spacing = 2").spacing)
         assertTrue(bad("home spacing = 0\nhome spacing = 2").isEmpty())
+        assertEquals(PageMargin(0f, 200f, 12.5f), look("home margin = 0 200 12.5").margin)
+        assertEquals(100f, look("home gap = 100").gap)
     }
 
     @Test fun `a home line names no app`() {

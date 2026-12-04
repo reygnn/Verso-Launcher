@@ -35,6 +35,12 @@ internal object HomeStyle {
     const val MAX_TEXT_DP = 200f
     /** At 2 a favorite's padding above and below is four times its text. */
     const val MAX_SPACING = 2f
+    const val MAX_GAP_DP = 100f
+    const val MAX_MARGIN_DP = 200f
+    /** Kolibri's room between the clock and the date line: the margin and the date's touch padding. */
+    const val LINE_GAP_DP = (INFO_ROW_TOP_MARGIN_DP + INFO_TOUCH_PADDING_DP).toFloat()
+    /** Kolibri's page from the window's edge (past the system bars) to the clock's top. */
+    const val TOP_MARGIN_DP = (PAGE_PADDING_DP + CLOCK_TOP_MARGIN_DP).toFloat()
 
     // ---- The drawer (Sigil's sizes, sp: they follow the system font size) -----
     const val DRAWER_ROW_SP = 20f

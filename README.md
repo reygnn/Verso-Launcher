@@ -159,6 +159,8 @@ home date      = 18 regular short
 home battery   = 18 regular
 home favorites = 34.2 bold
 home spacing   = 0.6
+home gap       = 10
+home margin    = 24 72 24
 home order     = clock, date battery
 home align     = top left
 
@@ -168,6 +170,8 @@ home align     = top left
 # home battery   = 20 medium
 # home favorites = 32 light
 # home spacing   = 0.15
+# home gap       = 0
+# home margin    = 38 42 24
 # home order     = date, clock, battery
 # home align     = bottom left
 ```
@@ -178,6 +182,9 @@ home align     = top left
   Kolibri's for that text. The date also takes `short` (`Fri, 2 Jan`) or `long` (the weekday,
   and below it the day, month and year), in the phone's language
 - `spacing` — the room above and below each favorite, as a share of its size (0 to 2)
+- `gap` — the room in dp between two lines of clock, date and battery (0 to 100)
+- `margin` — the page's room in dp from the screen's edges: left and right, then above the first
+  line, then at the bottom (each 0 to 200)
 - `order` — the lines above the favorites, from the top: a comma starts a new line, a space puts
   two side by side. One left out is not shown
 - `align` — where the favorites sit: `top`, `center` or `bottom`, then `left`, `center` or

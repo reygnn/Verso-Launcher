@@ -11,6 +11,8 @@ import java.util.Locale
  *     home battery   = 18 regular
  *     home favorites = 34.2 bold
  *     home spacing   = 0.6
+ *     home gap       = 10
+ *     home margin    = 24 72 24
  *     home order     = clock, date battery
  *     home align     = top left
  *
@@ -18,8 +20,11 @@ import java.util.Locale
  * ([FontFamily]) and "italic"; the date's also "short" (one line) or "long" (the weekday, and the
  * date with its month and year below). What a line leaves out is Kolibri's for that text, not an
  * earlier line's. "spacing" is a favorite's padding above and again below, as a share of its text
- * size. "order" lists the lines above the favorites from the top, a comma between two lines and a
- * space between two items of one; an item it leaves out is not shown. "align" places the
+ * size. "gap" is the room in dp between two lines above the favorites, their touch targets left
+ * out. "margin" is the page's room in dp from the window's edges past the system bars: left and
+ * right, then to the top of the first line, then at the bottom. "order" lists the lines above the
+ * favorites from the top, a comma between two lines and a space between two items of one; an item
+ * it leaves out is not shown. "align" places the
  * favorites, vertical first: top, center or bottom, then left, center or right as the page reads
  * (swapped in a right-to-left language). A key given twice: the last line wins.
  *
@@ -33,6 +38,8 @@ internal data class HomeLook(
     val battery: TextLook = KOLIBRI_INFO,
     val favorites: TextLook = KOLIBRI_FAVORITES,
     val spacing: Float = HomeStyle.VERTICAL_PADDING_FACTOR,
+    val gap: Float = HomeStyle.LINE_GAP_DP,
+    val margin: PageMargin = KOLIBRI_MARGIN,
     val order: List<List<HomeItem>> = KOLIBRI_ORDER,
     val vertical: VerticalAlign = VerticalAlign.TOP,
     val horizontal: HorizontalAlign = HorizontalAlign.LEFT,
@@ -40,16 +47,7 @@ internal data class HomeLook(
     /** This look with [key] set to [value], or null when the two are no "home" line. */
     fun with(key: String, value: String): HomeLook? {
         val words = value.lowercase(Locale.ROOT).trim().split(WHITESPACE)
-        return when (key.trim().lowercase(Locale.ROOT)) {
-            CLOCK -> text(words, KOLIBRI_CLOCK)?.let { copy(clock = it) }
-            DATE -> date(words)
-            BATTERY -> text(words, KOLIBRI_INFO)?.let { copy(battery = it) }
-            FAVORITES -> text(words, KOLIBRI_FAVORITES)?.let { copy(favorites = it) }
-            SPACING -> words.singleOrNull()?.toFloatOrNull()?.takeIf { it in 0f..HomeStyle.MAX_SPACING }?.let { copy(spacing = it) }
-            ORDER -> order(value)?.let { copy(order = it) }
-            ALIGN -> align(words)
-            else -> null
-        }
+        return KEYS[key.trim().lowercase(Locale.ROOT)]?.invoke(this, words, value)
     }
 
     private fun date(words: List<String>): HomeLook? {
@@ -57,6 +55,12 @@ internal data class HomeLook(
         if (forms.size > 1) return null
         val text = text(words - forms.toSet(), KOLIBRI_INFO) ?: return null
         return copy(date = text, longDate = forms.firstOrNull() == LONG)
+    }
+
+    private fun margin(words: List<String>): HomeLook? {
+        val dps = words.map { number(it, HomeStyle.MAX_MARGIN_DP) ?: return null }
+        val (sides, top, bottom) = dps.takeIf { it.size == PageMargin.WORDS } ?: return null
+        return copy(margin = PageMargin(sides, top, bottom))
     }
 
     private fun align(words: List<String>): HomeLook? {
@@ -70,19 +74,31 @@ internal data class HomeLook(
         private val KOLIBRI_CLOCK = TextLook(HomeStyle.CLOCK_DP, FontWeight.LIGHT)
         private val KOLIBRI_INFO = TextLook(HomeStyle.INFO_DP, FontWeight.REGULAR)
         private val KOLIBRI_FAVORITES = TextLook(HomeStyle.FAVORITE_DP, FontWeight.BOLD)
+        private val KOLIBRI_MARGIN = PageMargin(HomeStyle.PAGE_PADDING_DP.toFloat(), HomeStyle.TOP_MARGIN_DP, HomeStyle.PAGE_PADDING_DP.toFloat())
         private val KOLIBRI_ORDER = listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY))
 
-        private const val CLOCK = "clock"
-        private const val DATE = "date"
-        private const val BATTERY = "battery"
-        private const val FAVORITES = "favorites"
-        private const val SPACING = "spacing"
-        private const val ORDER = "order"
-        private const val ALIGN = "align"
+        /** Each key of a "home" line, and what it makes of the line's words (and its whole value). */
+        private val KEYS: Map<String, HomeLook.(words: List<String>, value: String) -> HomeLook?> = mapOf(
+            "clock" to { words, _ -> text(words, KOLIBRI_CLOCK)?.let { copy(clock = it) } },
+            "date" to { words, _ -> date(words) },
+            "battery" to { words, _ -> text(words, KOLIBRI_INFO)?.let { copy(battery = it) } },
+            "favorites" to { words, _ -> text(words, KOLIBRI_FAVORITES)?.let { copy(favorites = it) } },
+            "spacing" to { words, _ -> number(words, HomeStyle.MAX_SPACING)?.let { copy(spacing = it) } },
+            "gap" to { words, _ -> number(words, HomeStyle.MAX_GAP_DP)?.let { copy(gap = it) } },
+            "margin" to { words, _ -> margin(words) },
+            "order" to { _, value -> order(value)?.let { copy(order = it) } },
+            "align" to { words, _ -> align(words) },
+        )
         private const val SHORT = "short"
         private const val LONG = "long"
         private const val ITALIC = "italic"
         private val WHITESPACE = Regex("\\s+")
+
+        /** [word] as a number from 0 to [max], or null. */
+        private fun number(word: String, max: Float): Float? = word.toFloatOrNull()?.takeIf { it in 0f..max }
+
+        /** The one word of [words] as a number from 0 to [max], or null. */
+        private fun number(words: List<String>, max: Float): Float? = words.singleOrNull()?.let { number(it, max) }
 
         /** A text's line: its size first, then each of weight, font and "italic" at most once. */
         private fun text(words: List<String>, base: TextLook): TextLook? {
@@ -122,6 +138,14 @@ internal data class TextLook(
     val font: FontFamily = FontFamily.SANS,
     val italic: Boolean = false,
 )
+
+/** The page's room in dp past the system bars: left and right, above the first line, at the bottom. */
+internal data class PageMargin(val sides: Float, val top: Float, val bottom: Float) {
+    companion object {
+        /** "home margin" gives all three. */
+        const val WORDS = 3
+    }
+}
 
 /** What "home order" can place above the favorites. */
 internal enum class HomeItem(val word: String) { CLOCK("clock"), DATE("date"), BATTERY("battery") }
