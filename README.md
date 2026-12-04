@@ -31,9 +31,10 @@ default:
   bolt while charging and a shield while battery protection holds the charge. **Double
   tap** the clock for your alarms, the date for your calendar, the battery for battery
   usage — a single stray touch does nothing, as in Kolibri.
-- Your favorites in large bold text, in the order of your config file, top to bottom. Tap to
-  launch, long-press for *App info*. More favorites than fit
-  simply scroll. Home text sizes are fixed (dp): they do not follow the system font size.
+- Your favorites in large bold text, in the order of your config file, top to bottom, each as
+  wide as its name. Tap to launch, long-press for *App info*. At most eight, and home does not
+  scroll: a swipe on it always turns the page. Home text sizes are fixed (dp): they do not
+  follow the system font size.
 - All home text (and the two icons) carries Kolibri's thin tonal outline, so it stays
   readable on any wallpaper without darkening it.
 - With no config file, Verso shows your default phone, messenger (default SMS app),
@@ -110,8 +111,8 @@ default:
 
 ## The config file
 
-Favorites, hidden apps, custom names, tags and the front page's style live in a plain text file of yours, `config.txt`
-in Verso's own folder on the phone's storage. Verso reads it when it starts and at every
+Favorites, hidden apps, custom names, tags and the front page's style live in a plain text file
+of yours, `config.txt`, in Verso's own folder on the phone's storage. Verso reads it when it starts and at every
 `~restart`, and never writes it. Write it in any editor on a PC and put it there:
 
 ```
@@ -131,7 +132,9 @@ name com.google.android.apps.maps = Maps
 tag Firefox = web, browser
 ```
 
-- `fav` — a favorite; home shows them in the file's order
+- `fav` — a favorite; home shows them in the file's order, the first eight installed apps the
+  `fav` lines name. A line past those is a favorite nowhere, the drawer included, and `~verify`
+  names it
 - `hide` — not in the plain drawer (a search still finds it; a favorite always shows)
 - `name … = …` — your own name for an app; the last one given wins
 - `tag … = a, b` — its tags, lowercased and trimmed (`#` and `,` are dropped); they add up

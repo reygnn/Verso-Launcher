@@ -54,6 +54,7 @@
     <string name="report_unreadable">config.txt ließ sich nicht lesen: die Standard-Favoriten werden gezeigt</string>
     <string name="report_bad_line">Zeile %1$d, kein Eintrag, übersprungen: %2$s</string>
     <string name="report_no_app">Zeile %1$d, keine installierte App dieses Namens: %2$s</string>
+    <string name="report_past_last_favorite">Zeile %1$d, kein Platz mehr auf der Startseite, nicht gezeigt: %2$s</string>
     <string name="report_list_incomplete">Nicht alle Apps ließen sich auflisten: eine oben fehlende kann darunter sein</string>
     <string name="report_all_good">config.txt: jede Zeile ein Eintrag, jede App gefunden</string>
 </resources>

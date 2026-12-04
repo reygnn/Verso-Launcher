@@ -85,4 +85,17 @@ class ConfigReportTest {
         val line = "x".repeat(1000)
         assertEquals(listOf(ConfigFinding.BadLine(ConfigLine(1, line))), report(line))
     }
+
+    @Test fun `a fav line past the eighth app is its own finding, in file order`() {
+        val ten = (1..10).map { AppEntry("App $it", "com.app$it", "com.app$it.Main", "App $it") }
+        val text = (1..10).joinToString("\n") { "fav App $it" } + "\nfav Gmial"
+        assertEquals(
+            listOf(
+                ConfigFinding.PastLastFavorite(ConfigLine(9, "fav App 9")),
+                ConfigFinding.PastLastFavorite(ConfigLine(10, "fav App 10")),
+                ConfigFinding.NoApp(ConfigLine(11, "fav Gmial")),
+            ),
+            report(text, apps = ten),
+        )
+    }
 }

@@ -188,12 +188,11 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    /** HOME pressed while already home: turn back to the home page, scrolled to the top. */
+    /** HOME pressed while already home: turn back to the home page. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)  // keep getIntent() in sync with the latest launch intent
         pageTurn.close()
-        homePage.scrollToTop()
     }
 
     private fun toast(text: String, duration: Int = Toast.LENGTH_SHORT) =

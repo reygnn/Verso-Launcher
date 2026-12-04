@@ -514,29 +514,17 @@ class PageTurnTest {
         assertNull(drawer.view.findFocus())
     }
 
-    // ---- scrolled favorites ------------------------------------------------------------
+    // ---- favorites ---------------------------------------------------------------------
 
-    private fun scrolledFavorites() {
+    /** Home does not scroll, however many favorites it is handed: a drag up or down turns the page. */
+    @Test fun `on home with a full list a drag either way turns the page`() {
         val many = (1..60).map { AppEntry("App $it", "com.app$it", "com.app$it.Main", "App $it") }
         home.render(many, loaded = true)
         settle()
-        home.scroller.scrollTo(0, height.toInt())
-        assertTrue("the favorites are scrolled down", home.scroller.canScrollVertically(-1))
-    }
-
-    /** If the favorites are scrolled down, a pull down scrolls them back instead of turning to the recents. */
-    @Test fun `on favorites scrolled down a pull down is the list's, not the recents'`() {
-        scrolledFavorites()
-        assertFalse(root.host.claims(SwipeDir.DOWN, height / 2))
-        assertFalse(root.host.canDrag(SwipeDir.DOWN, height / 2))
-    }
-
-    /** If the favorites can still scroll, they take the drag up, and only the flick opens the drawer. */
-    @Test fun `on favorites that can scroll further a drag up is the list's`() {
-        scrolledFavorites()
-        home.scroller.scrollTo(0, 0)
-        assertFalse(root.host.canDrag(SwipeDir.UP, height / 2))
-        assertTrue(root.host.claims(SwipeDir.UP, height / 2))
+        for (dir in listOf(SwipeDir.UP, SwipeDir.DOWN)) {
+            assertTrue(dir.name, root.host.claims(dir, height / 2))
+            assertTrue(dir.name, root.host.canDrag(dir, height / 2))
+        }
     }
 
     // ---- Back --------------------------------------------------------------------------

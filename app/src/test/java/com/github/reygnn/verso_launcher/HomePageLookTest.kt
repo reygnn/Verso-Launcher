@@ -5,7 +5,6 @@ import android.os.Looper
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
 import org.junit.Assert.assertEquals
@@ -92,12 +91,12 @@ class HomePageLookTest {
         assertTrue(favorite.typeface.isItalic)
     }
 
-    @Test fun `align places the favorites, and a short list fills the page so it can`() {
+    @Test fun `align places the favorites, which take the rest of the page so it can`() {
         val page = page(punkt)
-        val favorites = page.scroller.getChildAt(0) as LinearLayout
+        val favorites = page.view.getChildAt(1) as LinearLayout
         assertEquals(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, favorites.gravity)
-        assertTrue((page.scroller as ScrollView).isFillViewport)
-        assertEquals(Gravity.TOP or Gravity.START, (page(HomeLook()).scroller.getChildAt(0) as LinearLayout).gravity)
+        assertEquals(1f, (favorites.layoutParams as LinearLayout.LayoutParams).weight)
+        assertEquals(Gravity.TOP or Gravity.START, (page(HomeLook()).view.getChildAt(1) as LinearLayout).gravity)
     }
 
     private fun px(dp: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, activity.resources.displayMetrics).toInt()

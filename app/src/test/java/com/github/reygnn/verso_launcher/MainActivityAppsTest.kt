@@ -4,8 +4,8 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.Looper
 import android.os.Process
+import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.ScrollView
 import android.widget.TextView
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -66,9 +66,11 @@ class MainActivityAppsTest {
 
     private fun started(): MainActivity = controller.setup().get().also { settle() }
 
-    /** The favorites as home shows them. */
-    private fun home(): List<String> =
-        activity.window.decorView.collect<ScrollView>().single().collect<TextView>().map { it.text.toString() }
+    /** The favorites as home shows them: the home page's second part, below clock, date and battery. */
+    private fun home(): List<String> {
+        val page = activity.window.decorView.collect<LinearLayout>().single { it.contentDescription == activity.getString(R.string.a11y_home) }
+        return (page.getChildAt(1) as LinearLayout).collect<TextView>().map { it.text.toString() }
+    }
 
     /** The drawer's app rows, in list order. */
     private fun drawer(): List<String> {

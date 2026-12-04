@@ -12,7 +12,8 @@ in the KDoc of the classes named.
 
 ## Scope
 
-Home page ("recto"): clock, date and battery (double-tap targets), the favorites as large text;
+Home page ("recto"): clock, date and battery (double-tap targets), the favorites as large text,
+at most eight and never scrolled (`ConfigText.MAX_FAVORITES`);
 swipe up for the drawer, pull down for the recent apps. Drawer ("verso"): Sigil's list and
 command line — search, the sigils (`#` tags, `?` recents, `%` A–Z ↔ most used) and the `~`
 commands (`~restart`, which also reads the config again; `~verify`, what that read found

@@ -42,19 +42,14 @@ internal class HomePage(
         intArrayOf(HomeStyle.withAlpha(color, HomeStyle.PRESSED_ALPHA), color),
     )
 
+    /**
+     * The favorites, at most [ConfigText.MAX_FAVORITES], with no scrolling: a swipe on them is
+     * always a page turn. The rest of the page is theirs, so "home align" can place them.
+     */
     private val favorites = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
         gravity = gravityOf(look.vertical, look.horizontal)
-    }
-
-    /** The swipe frame asks it: while it can still scroll that way, a swipe scrolls it. */
-    val scroller: ScrollView = ScrollView(activity).apply {
-        isVerticalScrollBarEnabled = false
-        overScrollMode = View.OVER_SCROLL_NEVER
         clipToPadding = false  // the outline reaches past the glyphs
-        // A short list fills the page, so "home align" can place it; a long one still scrolls.
-        isFillViewport = true
-        addView(favorites, ViewGroup.LayoutParams(MATCH, WRAP))
     }
 
     private val targets = HomeTargets(activity)
@@ -132,7 +127,7 @@ internal class HomePage(
             addView(timeContainer, LinearLayout.LayoutParams(WRAP, WRAP).apply {
                 topMargin = px(look.margin.top) - padV
             })
-            addView(scroller, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
+            addView(favorites, LinearLayout.LayoutParams(MATCH, 0, 1f).apply {
                 topMargin = activity.dp(HomeStyle.FAVORITES_TOP_MARGIN_DP)
             })
             // Cutout too: Android 16 ignores the portrait lock on large screens. IgnoringVisibility
@@ -188,7 +183,7 @@ internal class HomePage(
                 outlined()
                 setPadding(pad, pad, pad, pad)
                 setOnClickListener { onOpenDrawer() }
-            }, LinearLayout.LayoutParams(MATCH, WRAP))
+            }, LinearLayout.LayoutParams(WRAP, WRAP))
         }
 
         // With no favorites the loop below adds nothing: the hint is all there is.
@@ -216,8 +211,6 @@ internal class HomePage(
     }
 
     private fun px(dp: Float): Int = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, activity.resources.displayMetrics).toInt()
-
-    fun scrollToTop() = scroller.smoothScrollTo(0, 0)
 
     /** From here to [stopBattery] the battery line follows the system ([BatteryLine.start]). */
     fun startBattery() = battery.start()

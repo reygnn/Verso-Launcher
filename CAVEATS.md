@@ -94,8 +94,7 @@ app that is not part of the system. Pick Verso and "Always", and all is as befor
 Swipe up opens the drawer, swipe down the recent apps. Swipe left or right and a double-tap on
 empty space do nothing (clock, date and battery take a double-tap). No alarm or calendar line by
 the clock (calendar events need a permission, and Verso asks for none), no double-tap to lock
-(that needs an accessibility service), no settings screen: the look is constants in
-`HomeStyle.kt`.
+(that needs an accessibility service), no settings screen: the look is the config file's `home` lines, Kolibri's with none.
 
 Verso declares one permission, "set an alarm", and never uses it: Samsung's clock opens its alarm
 list only for an app that has it, so without it the double-tap on the clock says no app is there.
@@ -109,6 +108,12 @@ a light wallpaper, but never black.
 
 The home text sizes are fixed in dp and ignore the system font size, for a stable layout; the
 drawer's rows follow it, and the display size setting scales both.
+
+Home holds at most eight favorites and does not scroll, so a swipe on it is always a page turn.
+Where eight do not fit (large `home` sizes, a large display size, a tablet on its side), the
+favorites the page has no room for are cut at its edge: at the bottom for `home align` top or
+center, at the top for bottom. Fewer favorites or smaller sizes in the config file bring them
+back.
 
 A screen reader cannot swipe, so the front page offers "Open all apps" and "Open recent apps" as
 actions (TalkBack's actions menu), the empty-favorites hint is tappable, and the page itself is a

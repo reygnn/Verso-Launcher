@@ -11,6 +11,9 @@ internal sealed interface ConfigFinding {
     /** An entry that names no app of the list ([ConfigText.unresolved]). */
     data class NoApp(val line: ConfigLine) : ConfigFinding
 
+    /** A "fav" line past the first [ConfigText.MAX_FAVORITES] apps: it shows nowhere. */
+    data class PastLastFavorite(val line: ConfigLine) : ConfigFinding
+
     /** The list is not whole, so a [NoApp] may be an app it misses, or none could be said yet. */
     data object ListIncomplete : ConfigFinding
 
@@ -38,7 +41,8 @@ internal object ConfigReport {
         if (status != ConfigStatus.READ) return listOf(ConfigFinding.NotRead(status))
         val bad = text.badLines.map { ConfigFinding.BadLine(it) }
         val noApp = apps?.let { list -> ConfigText.unresolved(text, list).map { ConfigFinding.NoApp(it) } }.orEmpty()
-        val lines = (bad + noApp).sortedBy { lineOf(it) }
+        val past = apps?.let { list -> ConfigText.pastLastFavorite(text, list).map { ConfigFinding.PastLastFavorite(it) } }.orEmpty()
+        val lines = (bad + noApp + past).sortedBy { lineOf(it) }
         val incomplete = if (apps == null || !complete) listOf(ConfigFinding.ListIncomplete) else emptyList()
         return (lines + incomplete).ifEmpty { listOf(ConfigFinding.AllGood) }
     }
@@ -60,6 +64,7 @@ internal object ConfigReport {
     private fun lineOf(finding: ConfigFinding): Int = when (finding) {
         is ConfigFinding.BadLine -> finding.line.number
         is ConfigFinding.NoApp -> finding.line.number
+        is ConfigFinding.PastLastFavorite -> finding.line.number
         else -> 0
     }
 }

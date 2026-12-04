@@ -15,19 +15,23 @@ import java.util.Locale
  *     tag Firefox = web, browser
  *     home favorites = 26 light
  *
- * The favorites keep the file's order. An app is named by its key ("package/class", with
+ * The favorites keep the file's order, and home has room for [MAX_FAVORITES] of them: the first
+ * that many installed apps the "fav" lines name are the favorites, everywhere ([resolve]). An app is named by its key ("package/class", with
  * "#serial" for another profile, hard rule 8), its package (every launcher activity of it in the
  * personal profile) or its system label as the system shows it ("Gmail (Work)" for a work copy),
  * matched folded (hard rule 9) and never by a custom name. A name or tag list given twice: the last
  * name wins, the tags add up. A "home" line sets the front page's look and names no app
  * ([HomeLook]).
  *
+ * @property favoriteLines the line of each of [favorites], in the same order, for [pastLastFavorite];
+ *   empty for a text not parsed from a file.
  * @property look the front page as the "home" lines set it; Kolibri's with none.
  * @property badLines the lines that are no entry; the rest of the file still counts.
  * @property refs every entry's line and the app it names, in file order, for [unresolved].
  */
 internal data class ConfigText(
     val favorites: List<String> = emptyList(),
+    val favoriteLines: List<ConfigLine> = emptyList(),
     val hidden: List<String> = emptyList(),
     val names: List<Pair<String, String>> = emptyList(),
     val tags: List<Pair<String, List<String>>> = emptyList(),
@@ -45,7 +49,9 @@ internal data class ConfigText(
                 val numbered = ConfigLine(i + 1, line)
                 if (!lines.add(numbered)) lines.bad += numbered
             }
-            return ConfigText(lines.favorites, lines.hidden, lines.names, lines.tags, lines.look, lines.bad, lines.refs)
+            return ConfigText(
+                lines.favorites, lines.favoriteLines, lines.hidden, lines.names, lines.tags, lines.look, lines.bad, lines.refs,
+            )
         }
 
         /**
@@ -75,8 +81,7 @@ internal data class ConfigText(
          */
         fun resolve(text: ConfigText, apps: List<AppEntry>): VersoConfig {
             val index = Index(apps)
-            val favorites = LinkedHashSet<String>()
-            text.favorites.forEach { favorites += index.keys(it) }
+            val favorites = favorites(text, index).first
             val hidden = LinkedHashSet<String>()
             text.hidden.forEach { hidden += index.keys(it) }
             val names = LinkedHashMap<String, String>()
@@ -87,8 +92,48 @@ internal data class ConfigText(
                     tags[key] = (tags[key].orEmpty() + list).distinct().take(Labels.MAX_TAGS_PER_APP)
                 }
             }
-            return VersoConfig(hidden = hidden, favorites = favorites.toList(), names = names, tags = tags)
+            return VersoConfig(hidden = hidden, favorites = favorites, names = names, tags = tags)
         }
+
+        /**
+         * The favorites [text] names in [index], and the indices of its "fav" entries that add none
+         * of them because [MAX_FAVORITES] installed apps came before.
+         *
+         * Invariant: at most [MAX_FAVORITES] installed apps. A key of an app that is gone stays and
+         *   does not count (hard rule 14): it shows nowhere, and once the app is back it is
+         *   resolved anew against the cap.
+         * Why: home has no scrolling, so a favorite past the cap could not be shown; it is none in
+         *   the drawer either, or "*" would rank apps home leaves out.
+         */
+        private fun favorites(text: ConfigText, index: Index): Pair<List<String>, Set<Int>> {
+            val favorites = LinkedHashSet<String>()
+            val cut = HashSet<Int>()
+            var installed = 0
+            text.favorites.forEachIndexed { i, ref ->
+                var shown = false
+                var skipped = false
+                for (key in index.keys(ref)) {
+                    when {
+                        key in favorites -> Unit
+                        !index.installed(key) -> favorites += key
+                        installed < MAX_FAVORITES -> { favorites += key; installed++; shown = true }
+                        else -> skipped = true
+                    }
+                }
+                if (skipped && !shown) cut += i
+            }
+            return favorites.toList() to cut
+        }
+
+        /**
+         * The "fav" lines of [text] that name only apps past the first [MAX_FAVORITES] installed
+         * ones: they show nowhere, and "~verify" says so.
+         */
+        fun pastLastFavorite(text: ConfigText, apps: List<AppEntry>): List<ConfigLine> =
+            favorites(text, Index(apps)).second.sorted().mapNotNull { text.favoriteLines.getOrNull(it) }
+
+        /** What home has room for, with no scrolling. */
+        const val MAX_FAVORITES = 8
 
         /**
          * The lines of [text] that name no app of [apps]: a typo, an app that is gone, or one of a
@@ -112,6 +157,7 @@ internal data class ConfigText(
     /** The entries of a text, gathered line by line. */
     private class Lines {
         val favorites = ArrayList<String>()
+        val favoriteLines = ArrayList<ConfigLine>()
         val hidden = ArrayList<String>()
         val names = ArrayList<Pair<String, String>>()
         val tags = ArrayList<Pair<String, List<String>>>()
@@ -130,6 +176,7 @@ internal data class ConfigText(
             }
             val ref = app(keyword, rest) ?: return false
             refs += ConfigRef(line, ref)
+            if (keyword == FAV) favoriteLines += line
             return true
         }
 

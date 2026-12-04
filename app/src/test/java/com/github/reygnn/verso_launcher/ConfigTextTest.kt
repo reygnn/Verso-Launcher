@@ -222,4 +222,42 @@ class ConfigTextTest {
     @Test fun `with no list every entry is unresolved`() {
         assertEquals(listOf(1), ConfigText.unresolved(ConfigText.parse("fav Gmail"), emptyList()).map { it.number })
     }
+
+    // ---- at most eight favorites ----------------------------------------------------------
+
+    private val ten = (1..10).map { AppEntry("App $it", "com.app$it", "com.app$it.Main", "App $it") }
+
+    private fun favs(vararg refs: String) = refs.joinToString("\n") { "fav $it" }
+
+    @Test fun `only the first eight installed apps the fav lines name are favorites`() {
+        val config = ConfigText.resolve(ConfigText.parse(favs(*ten.map { it.label }.toTypedArray())), ten)
+        assertEquals(ten.take(8).map { it.key }, config.favorites)
+    }
+
+    /** Hard rule 14: a key of an app that is gone stays, and takes none of the eight places. */
+    @Test fun `a key of an app that is gone stays and does not count`() {
+        val text = ConfigText.parse(favs("com.gone/com.gone.Main", *ten.map { it.label }.toTypedArray()))
+        val config = ConfigText.resolve(text, ten)
+        assertEquals(listOf("com.gone/com.gone.Main") + ten.take(8).map { it.key }, config.favorites)
+    }
+
+    /** A package of two launcher activities at the edge: the one that fits is a favorite, the line is not cut. */
+    @Test fun `a line whose apps straddle the eighth place gives what fits and is not past the last`() {
+        val seven = ten.take(7)
+        val text = ConfigText.parse(favs(*seven.map { it.label }.toTypedArray(), "com.android.dialer", "App 8"))
+        val apps = seven + listOf(dialer, contacts, ten[7])
+        assertEquals(seven.map { it.key } + dialer.key, ConfigText.resolve(text, apps).favorites)
+        assertEquals(listOf(ConfigLine(9, "fav App 8")), ConfigText.pastLastFavorite(text, apps))
+    }
+
+    @Test fun `the fav lines past the eighth app are named with their line, a repeat of a favorite is not`() {
+        val text = ConfigText.parse(favs(*ten.map { it.label }.toTypedArray(), "App 1"))
+        assertEquals(listOf(ConfigLine(9, "fav App 9"), ConfigLine(10, "fav App 10")), ConfigText.pastLastFavorite(text, ten))
+    }
+
+    @Test fun `with eight favorites a hidden ninth stays hidden and the drawer's star ranks eight`() {
+        val text = ConfigText.parse(favs(*ten.map { it.label }.toTypedArray()) + "\nhide App 9")
+        val config = ConfigText.resolve(text, ten)
+        assertEquals(ten.filter { it.label != "App 9" }, AppLists.drawer(ten, config.hidden, config.favorites))
+    }
 }

@@ -253,6 +253,8 @@ internal class DrawerList(
         }
         is ConfigFinding.BadLine -> activity.getString(R.string.report_bad_line, finding.line.number, ConfigReport.shownText(finding.line))
         is ConfigFinding.NoApp -> activity.getString(R.string.report_no_app, finding.line.number, ConfigReport.shownText(finding.line))
+        is ConfigFinding.PastLastFavorite ->
+            activity.getString(R.string.report_past_last_favorite, finding.line.number, ConfigReport.shownText(finding.line))
         ConfigFinding.ListIncomplete -> activity.getString(R.string.report_list_incomplete)
         ConfigFinding.AllGood -> activity.getString(R.string.report_all_good)
     }

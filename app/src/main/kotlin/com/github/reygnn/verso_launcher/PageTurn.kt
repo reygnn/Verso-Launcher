@@ -57,14 +57,9 @@ internal class PageTurn(
 
     /** The window root: both pages, and the swipe watched in its dispatchTouchEvent. */
     val root: SwipeFrame = SwipeFrame(activity, object : SwipeFrame.Host {
-        override fun claims(dir: SwipeDir, downY: Float): Boolean {
-            // A flick down on favorites scrolled down scrolls them back, not to the recents.
-            if (dir == SwipeDir.DOWN && !state.open && homePage.scroller.canScrollVertically(-1)) return false
-            return SwipeGesture.claims(state.open, dir, downY, topExclusionPx)
-        }
+        override fun claims(dir: SwipeDir, downY: Float): Boolean = SwipeGesture.claims(state.open, dir, downY, topExclusionPx)
 
-        // Up is normally a drag; the flick opens the drawer when the favorites could still
-        // scroll and no drag started.
+        // On home a swipe is normally a drag; the flick opens a page when no drag started.
         override fun onSwipe(dir: SwipeDir) {
             when {
                 dir == SwipeDir.UP && !state.open -> open()
@@ -77,9 +72,10 @@ internal class PageTurn(
         override fun canDrag(dir: SwipeDir, downY: Float): Boolean = when {
             state.open && state.fromTop -> appDrawer.listAtBottom
             state.open -> appDrawer.listAtTop
-            dir == SwipeDir.UP -> !homePage.scroller.canScrollVertically(1)
+            // Home does not scroll (ConfigText.MAX_FAVORITES): every swipe there turns the page.
+            dir == SwipeDir.UP -> true
             // A pull from the very top is the notification shade's.
-            else -> downY >= topExclusionPx && !homePage.scroller.canScrollVertically(-1)
+            else -> downY >= topExclusionPx
         }
 
         override fun pageHeight(): Float = views.pageHeight

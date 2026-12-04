@@ -26,11 +26,16 @@ class VerifyRowsTest {
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get()
     private val gmail = AppEntry("Gmail", "com.google.gm", "com.google.gm.Main", "Gmail")
 
-    private fun drawer(status: ConfigStatus = ConfigStatus.READ, file: String = "", complete: Boolean = true): AppDrawer {
+    private fun drawer(
+        status: ConfigStatus = ConfigStatus.READ,
+        file: String = "",
+        complete: Boolean = true,
+        apps: List<AppEntry> = listOf(gmail),
+    ): AppDrawer {
         val state = testLauncherState(
             io = { it.run() },
             main = { it.run() },
-            enumerateApps = { Enumeration(listOf(gmail), complete) },
+            enumerateApps = { Enumeration(apps, complete) },
             onRefreshed = {},
             text = ConfigText.parse(file),
             fileStatus = status,
@@ -58,6 +63,12 @@ class VerifyRowsTest {
         drawer(status, file, complete).apply { setPrompt(Commands.VERIFY) }.rows()
 
     // ---- the words ------------------------------------------------------------------------
+
+    @Test fun `a fav line past the eighth says its number and its text`() {
+        val nine = (1..9).map { AppEntry("App $it", "com.app$it", "com.app$it.Main", "App $it") }
+        val rows = drawer(file = nine.joinToString("\n") { "fav ${it.label}" }, apps = nine).apply { setPrompt(Commands.VERIFY) }.rows()
+        assertEquals(listOf("Line 9, no room left on home, not shown: fav App 9"), rows)
+    }
 
     @Test fun `no file names where it is looked for, in this build's own folder`() {
         assertEquals(
