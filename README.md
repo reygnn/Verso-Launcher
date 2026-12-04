@@ -193,7 +193,9 @@ home align     = top left
 - `order` — the lines above the favorites, from the top: a comma starts a new line, a space puts
   two side by side. One left out is not shown
 - `align` — where the favorites sit: `top`, `center` or `bottom`, then `left`, `center` or
-  `right` (swapped in a right-to-left language)
+  `right` (swapped in a right-to-left language). They follow it: at the bottom the first
+  favorite is the lowest and the rest stack up from there, at the top or center the first is
+  the highest
 
 Numbers are plain digits, a decimal one with a point: `34.2`, not `34,2`. The fonts are the
 phone's own: `sans` is its system font (on a Samsung the one chosen in its settings), and a weight
