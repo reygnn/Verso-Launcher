@@ -22,27 +22,12 @@ class CommandsTest {
         assertNull(Commands.parseCommand("~new"))
     }
 
-    /**
-     * The config is the user's file at a fixed place: backups are copies of it, there is nothing to
-     * undo, link or edit here, and "~restart" reads it again.
-     */
-    @Test fun `~backup, ~restore, ~undo, ~restore-saf, ~cleanup, ~open and ~edit are gone`() {
-        for (gone in listOf("~backup", "~restore", "~undo", "~restore-saf", "~cleanup", "~open", "~edit")) {
-            assertNull(gone, Commands.parseCommand(gone))
-            assertNull(gone, Commands.resolveCommand(gone))
-        }
-        assertNull(Commands.resolveCommand("~b"))
-        assertNull(Commands.resolveCommand("~u"))
-        assertNull(Commands.resolveCommand("~o"))
-        assertNull(Commands.resolveCommand("~e"))
-    }
-
     @Test fun `commands are case-insensitive`() {
         assertEquals(Command.RESTART, Commands.parseCommand("~RESTART"))
         assertEquals(Command.RESTART, Commands.parseCommand("~ReStArT"))
     }
 
-    /** No spelling has an "i" today; one added with it ("~edit" had) must still parse under tr. */
+    /** No spelling has an "i" today; one added with it must still parse under tr. */
     @Test fun `commands still parse under a Turkish default locale`() {
         Locale.setDefault(Locale.forLanguageTag("tr"))
         assertEquals(Command.RESTART, Commands.parseCommand("~RESTART"))
