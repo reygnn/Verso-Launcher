@@ -1,12 +1,12 @@
 # CLAUDE.md
 
-Project rules for **Verso Launcher**, a plain-text Android launcher. What it is and how it is
-used: `README.md`; deliberate oddities: `CAVEATS.md`; tests: `app/src/test/CLAUDE.md` and
-`TESTING_CONVENTIONS.kt`; the working agreement: `WHY_CLAUDE.md`. Family-wide conventions come
-from `~/.claude/CLAUDE.md`, which is not in the repo: a session without it (a cloud checkout) has
-only the files named here. Where the two disagree, this repo wins (Stack particulars,
-`app/src/test/CLAUDE.md`). This file holds only the rules and where they are enforced; the why is
-in the KDoc of the classes named.
+Project rules for **Verso Launcher**, a plain-text Android launcher. What it is and how it is used:
+`README.md`; deliberate oddities: `CAVEATS.md`; faulty behaviour, Verso's or upstream: `BUGS.md`;
+tests: `app/src/test/CLAUDE.md` and `TESTING_CONVENTIONS.kt`; the working agreement:
+`WHY_CLAUDE.md`. Family-wide conventions come from `~/.claude/CLAUDE.md`, which is not in the repo:
+a session without it (a cloud checkout) has only the files named here. Where the two disagree, this
+repo wins (Stack particulars, `app/src/test/CLAUDE.md`). This file holds only the rules and where
+they are enforced; the why is in the KDoc of the classes named.
 
 ---
 
@@ -103,6 +103,9 @@ The point is a release APK with **no dependencies**: Kotlin stdlib and platform 
     in backticks.
   - **Each fact in one place:** a rule is its hard rule here or one KDoc, and everything else
     points to it ("hard rule 15", `[ConfigFile.read]`). `CAVEATS.md` tells users in their words.
+  - **`CAVEATS.md` holds only deliberate choices; faulty behaviour goes to `BUGS.md`**, Verso's
+    or upstream's (Android, One UI), and leaves it with its fix. A workaround in Verso stays
+    with its bug there; `CAVEATS.md` points to it in a sentence.
   - **A change of behaviour changes its comment in the same commit.** detekt's
     `OutdatedDocumentation` checks `@param`/`@property` names against the declaration, not their
     content. Older KDoc moves to this form when its file is touched; there is no sweep.

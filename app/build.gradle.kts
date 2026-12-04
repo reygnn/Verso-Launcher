@@ -156,7 +156,7 @@ val sourceScanTest = tasks.register<Test>("sourceScanTest") {
     inputs.files(
         fileTree("src"),
         files("proguard-rules.pro", "lint-baseline.xml", "detekt-baseline.xml"),
-        rootProject.files("CLAUDE.md", "CLAUDE-CLOUD.md", "CAVEATS.md", "README.md"),
+        rootProject.files("CLAUDE.md", "CLAUDE-CLOUD.md", "CAVEATS.md", "BUGS.md", "README.md"),
     ).withPropertyName("scannedSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 tasks.named("check") { dependsOn(sourceScanTest) }

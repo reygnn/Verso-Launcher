@@ -1,7 +1,7 @@
 # Caveats
 
 Deliberate design choices that can look like bugs, documented before they land in the issue
-tracker.
+tracker. Faulty behaviour, in Verso or upstream, is in `BUGS.md`.
 
 ## Recents (`?`) live in a disposable file
 
@@ -94,45 +94,31 @@ app that is not part of the system. Pick Verso and "Always", and all is as befor
 Swipe up opens the drawer, swipe down the recent apps. Swipe left or right and a double-tap on
 empty space do nothing (clock, date and battery take a double-tap). No alarm or calendar line by
 the clock (calendar events need a permission, and Verso asks for none), no double-tap to lock
-(that needs an accessibility service), no settings screen: the look is the config file's `home` lines, Kolibri's with none.
+(that needs an accessibility service), no settings screen: the look is the config file's `home`
+lines, Kolibri's with none.
 
-Verso declares one permission, "set an alarm", and never uses it: Samsung's clock opens its alarm
-list only for an app that has it, so without it the double-tap on the clock says no app is there.
-It is granted at install, with no prompt, and the system lists it in Verso's app info.
+Verso declares one permission, "set an alarm", and never uses it: Samsung's clock needs it
+(`BUGS.md`). It is granted at install, with no prompt, and the system lists it in Verso's app
+info.
 
 Light or dark text is Android's own verdict on the wallpaper (`WallpaperColors`' dark-text hint);
-with none the text stays white. Samsung gives none for the home screen — One UI shows even a
-still image through its own live wallpaper service, which reports no colours (One UI 8 and 8.5,
-October 2026) — so on a Samsung phone the text is always white with its dark outline: readable on
-a light wallpaper, but never black.
+with none the text stays white, as on every Samsung phone (`BUGS.md`).
 
 The home text sizes are fixed in dp and ignore the system font size, for a stable layout; the
 drawer's rows follow it, and the display size setting scales both.
 
 Home holds at most eight favorites and does not scroll, so a swipe on it is always a page turn.
-Where they do not all fit (large `home` sizes, a large display size, a tablet on its side), the
-lowest ones are left out: they get no room, cannot be tapped, and `~verify` does not know it,
-since it reads the file, not the screen. With `home align` top those are the last favorites;
-with bottom, where the first favorite is the lowest, they are the first ones. Fewer favorites,
-smaller sizes or less `spacing` in the config file bring them back.
+Where they do not all fit, the ones without room vanish (`BUGS.md`).
 
 A screen reader cannot swipe, so the front page offers "Open all apps" and "Open recent apps" as
 actions (TalkBack's actions menu), the empty-favorites hint is tappable, and the page itself is a
-stop. Samsung's TalkBack speaks the element that gets focus after a page turn, not the page's
-title: so the search field says "Search all apps" (its visible ">" would be read as "greater
-than") and the list names itself ("Recent apps", "All apps"). The charge icons are read with the
-battery line.
+stop. The search field and the list name themselves for Samsung's TalkBack (`BUGS.md`). The
+charge icons are read with the battery line.
 
 ## Leaving the launcher resets to the front page
 
 Whenever the launcher stops (an app launched, the screen off, the recents screen opened) the
 drawer closes and its command line is cleared: a half-typed search does not survive a trip away.
-
-## A hardware keyboard, two corners
-
-Typing on the front page opens the drawer with that character in the command line; a dead key
-that starts the typing (an accent waiting for its letter) loses its accent there. In the recent
-apps (`?`) the command line has no focus, so keys go nowhere until you tap it.
 
 ## An app that renames its launcher activity loses its place
 
