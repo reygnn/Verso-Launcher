@@ -25,10 +25,10 @@ import java.util.Locale
  * out. "margin" is the page's room in dp from the window's edges past the system bars: left and
  * right, then to the top of the first line, then at the bottom. "order" lists the lines above the
  * favorites from the top, a comma between two lines and a space between two items of one; an item
- * it leaves out is not shown. "align" places the favorites, vertical first: top, center or
- * bottom, then left, center or right as the page reads (swapped in a right-to-left language). They
- * follow it: at the bottom the first favorite is the lowest and the rest stack up, elsewhere the
- * first is the highest. A key given twice: the last line wins.
+ * it leaves out is not shown. "align" places the favorites, vertical first: top or bottom, then
+ * left, center or right as the page reads (swapped in a right-to-left language). They grow from
+ * there: at the top the first favorite is the highest, at the bottom the lowest. A key given
+ * twice: the last line wins.
  *
  * Why: the look moves to the file, not to a settings screen (hard rule 4). A style is a block of
  *   these lines, and the user switches styles by commenting one block out in the editor.
@@ -167,6 +167,10 @@ internal data class PageMargin(val sides: Float, val top: Float, val bottom: Flo
 /** What "home order" can place above the favorites. */
 internal enum class HomeItem(val word: String) { CLOCK("clock"), DATE("date"), BATTERY("battery") }
 
-internal enum class VerticalAlign(val word: String) { TOP("top"), CENTER("center"), BOTTOM("bottom") }
+/**
+ * Where the favorites sit, and the end they grow from.
+ * Why: no center; it would have no end to grow from.
+ */
+internal enum class VerticalAlign(val word: String) { TOP("top"), BOTTOM("bottom") }
 
 internal enum class HorizontalAlign(val word: String) { LEFT("left"), CENTER("center"), RIGHT("right") }

@@ -241,7 +241,6 @@ internal class HomePage(
         fun gravityOf(vertical: VerticalAlign, horizontal: HorizontalAlign): Int =
             when (vertical) {
                 VerticalAlign.TOP -> Gravity.TOP
-                VerticalAlign.CENTER -> Gravity.CENTER_VERTICAL
                 VerticalAlign.BOTTOM -> Gravity.BOTTOM
             } or when (horizontal) {
                 HorizontalAlign.LEFT -> Gravity.START

@@ -112,9 +112,9 @@ drawer's rows follow it, and the display size setting scales both.
 Home holds at most eight favorites and does not scroll, so a swipe on it is always a page turn.
 Where they do not all fit (large `home` sizes, a large display size, a tablet on its side), the
 lowest ones are left out: they get no room, cannot be tapped, and `~verify` does not know it,
-since it reads the file, not the screen. With `home align` top or center those are the last
-favorites; with bottom, where the first favorite is the lowest, they are the first ones. Fewer favorites or smaller sizes in the config file bring them
-back.
+since it reads the file, not the screen. With `home align` top those are the last favorites;
+with bottom, where the first favorite is the lowest, they are the first ones. Fewer favorites,
+smaller sizes or less `spacing` in the config file bring them back.
 
 A screen reader cannot swipe, so the front page offers "Open all apps" and "Open recent apps" as
 actions (TalkBack's actions menu), the empty-favorites hint is tappable, and the page itself is a

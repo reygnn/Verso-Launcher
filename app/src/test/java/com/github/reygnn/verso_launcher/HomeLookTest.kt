@@ -88,8 +88,8 @@ class HomeLookTest {
     }
 
     @Test fun `align is vertical then horizontal`() {
-        val look = look("home align = center right")
-        assertEquals(VerticalAlign.CENTER to HorizontalAlign.RIGHT, look.vertical to look.horizontal)
+        val look = look("home align = bottom center")
+        assertEquals(VerticalAlign.BOTTOM to HorizontalAlign.CENTER, look.vertical to look.horizontal)
     }
 
     @Test fun `a home line that sets nothing is a bad line, and the look stays as it was`() {
@@ -137,6 +137,7 @@ class HomeLookTest {
             "home order = clock,, date",
             "home order = clock, weather",
             "home align = bottom",
+            "home align = center left",  // center is horizontal only
             "home align = left bottom",
             "home align = bottom left now",
         )
