@@ -218,12 +218,15 @@ class ConfigFuzzTest {
             listOf("en", "tr", "de", "sv", "ja", "ar", "th", "vi", "zh", "he", "ko").map(Locale::forLanguageTag)
         val PACKAGES = listOf("com.whatsapp", "org.mozilla.firefox", "com.google.android.gm", "de.post", "com.a", "x.y")
         val KEYWORDS = listOf("fav", "hide", "name", "tag", "home", "FAV", "Tag", "HOME", "favorite", "nam", "#", "")
-        val HOME_KEYS = listOf("clock", "date", "battery", "favorites", "spacing", "gap", "margin", "order", "align", "Clock", "colour", "")
+        val HOME_KEYS = listOf(
+            "clock", "date", "battery", "favorites", "spacing", "gap", "margin", "order", "align",
+            "favorites follow align", "Favorites  follow\tAlign", "Clock", "colour", "",
+        )
         // What a "home" value is made of: numbers well and badly written, the words it knows, noise.
         val HOME_WORDS = listOf(
             "0", "8", "20", "34.2", "200", "201", "1000", "1001", "-1", "1e1", "60f", ".5", "34.", "NaN", "٤٠٠", "３４",
             "light", "BOLD", "350", "serif", "mono", "italic", "short", "long", "clock", "date", "battery", ",", ", ,",
-            "top", "bottom", "center", "left", "right", "=", "",
+            "top", "bottom", "center", "left", "right", "true", "FALSE", "yes", "=", "",
         )
         val GAPS = listOf("", " ", "  ", "\t", "\u00A0", "\u3000")
         val EQUALS = listOf(" = ", "=", "==", " =", "= ", "", " = = ")

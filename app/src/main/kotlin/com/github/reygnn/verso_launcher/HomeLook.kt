@@ -15,6 +15,7 @@ import java.util.Locale
  *     home margin    = 24 72 24
  *     home order     = clock, date battery
  *     home align     = top left
+ *     home favorites follow align = true
  *
  * A text's line is its size in dp (clock, date and battery from [HomeStyle.MIN_INFO_DP], the
  * favorites from [HomeStyle.MIN_TEXT_DP]), then in any order a weight (a name of [FontWeight] or a number
@@ -27,9 +28,10 @@ import java.util.Locale
  * right, then to the top of the first line, then at the bottom. "order" lists the lines above the
  * favorites from the top, a comma between two lines and a space between two items of one; an item
  * it leaves out is not shown. "align" places the favorites, vertical first: top or bottom, then
- * left, center or right as the page reads (swapped in a right-to-left language). They grow from
- * there: at the top the first favorite is the highest, at the bottom the lowest. A key given
- * twice: the last line wins.
+ * left, center or right as the page reads (swapped in a right-to-left language). "favorites follow
+ * align", true or false, is whether they grow from there: true (the default) puts the first
+ * favorite at the highest at the top and the lowest at the bottom; false keeps the file's order
+ * from the top down at either end. A key given twice: the last line wins.
  *
  * Why: the look moves to the file, not to a settings screen (hard rule 4). A style is a block of
  *   these lines, and the user switches styles by commenting one block out in the editor.
@@ -46,11 +48,15 @@ internal data class HomeLook(
     val order: List<List<HomeItem>> = KOLIBRI_ORDER,
     val vertical: VerticalAlign = VerticalAlign.TOP,
     val horizontal: HorizontalAlign = HorizontalAlign.LEFT,
+    val followAlign: Boolean = true,
 ) {
+    /** Whether the first favorite is the lowest: at the bottom, when they follow "align". */
+    val firstAtBottom: Boolean get() = followAlign && vertical == VerticalAlign.BOTTOM
+
     /** This look with [key] set to [value], or null when the two are no "home" line. */
     fun with(key: String, value: String): HomeLook? {
         val words = value.lowercase(Locale.ROOT).trim().split(WHITESPACE)
-        return KEYS[key.trim().lowercase(Locale.ROOT)]?.invoke(this, words, value)
+        return KEYS[key.trim().lowercase(Locale.ROOT).replace(WHITESPACE, " ")]?.invoke(this, words, value)
     }
 
     private fun date(words: List<String>): HomeLook? {
@@ -91,6 +97,7 @@ internal data class HomeLook(
             "margin" to { words, _ -> margin(words) },
             "order" to { _, value -> order(value)?.let { copy(order = it) } },
             "align" to { words, _ -> align(words) },
+            "favorites follow align" to { words, _ -> bool(words)?.let { copy(followAlign = it) } },
         )
         private const val SHORT = "short"
         private const val LONG = "long"
@@ -113,6 +120,13 @@ internal data class HomeLook(
 
         /** The one word of [words] as a number from 0 to [max], or null. */
         private fun number(words: List<String>, max: Float): Float? = words.singleOrNull()?.let { number(it, max) }
+
+        /** The one word of [words] as "true" or "false", or null. */
+        private fun bool(words: List<String>): Boolean? = when (words.singleOrNull()) {
+            "true" -> true
+            "false" -> false
+            else -> null
+        }
 
         /** A text's line: its size first, from [min], then each of weight, font and "italic" at most once. */
         private fun text(words: List<String>, base: TextLook, min: Float): TextLook? {

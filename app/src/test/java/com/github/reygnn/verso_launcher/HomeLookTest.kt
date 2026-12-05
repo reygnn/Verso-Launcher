@@ -24,6 +24,7 @@ class HomeLookTest {
         assertEquals(PageMargin(24f, 72f, 24f), kolibri.margin)
         assertEquals(listOf(listOf(HomeItem.CLOCK), listOf(HomeItem.DATE, HomeItem.BATTERY)), kolibri.order)
         assertEquals(VerticalAlign.TOP to HorizontalAlign.LEFT, kolibri.vertical to kolibri.horizontal)
+        assertEquals(true, kolibri.followAlign)
     }
 
     @Test fun `the Punkt block sets every part`() {
@@ -90,6 +91,32 @@ class HomeLookTest {
     @Test fun `align is vertical then horizontal`() {
         val look = look("home align = bottom center")
         assertEquals(VerticalAlign.BOTTOM to HorizontalAlign.CENTER, look.vertical to look.horizontal)
+    }
+
+    @Test fun `favorites follow align is true or false, in any case and spacing, and the last line wins`() {
+        assertEquals(false, look("home favorites follow align = false").followAlign)
+        assertEquals(true, look("home favorites follow align = false\nhome favorites follow align = true").followAlign)
+        assertEquals(false, look("HOME Favorites  Follow\tAlign = FALSE").followAlign)
+        val lines = listOf(
+            "home favorites follow align = yes",
+            "home favorites follow align = 1",
+            "home favorites follow align = true false",
+            "home favorites follow align =",
+            "home favorites follow = false",
+            "home follow align = false",
+        )
+        for (line in lines) {
+            val text = ConfigText.parse(line)
+            assertEquals(line, listOf(line), text.badLines.map { it.text })
+            assertEquals(line, true, text.look.followAlign)
+        }
+    }
+
+    @Test fun `the first favorite is the lowest only at the bottom, when the favorites follow align`() {
+        assertEquals(true, HomeLook(vertical = VerticalAlign.BOTTOM).firstAtBottom)
+        assertEquals(false, HomeLook(vertical = VerticalAlign.BOTTOM, followAlign = false).firstAtBottom)
+        assertEquals(false, HomeLook(vertical = VerticalAlign.TOP).firstAtBottom)
+        assertEquals(false, HomeLook(vertical = VerticalAlign.TOP, followAlign = false).firstAtBottom)
     }
 
     @Test fun `a home line that sets nothing is a bad line, and the look stays as it was`() {

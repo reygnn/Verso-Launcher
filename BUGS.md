@@ -10,7 +10,8 @@ its fix. Deliberate choices that only look like bugs are in `CAVEATS.md`.
 Home does not scroll. Where the favorites do not all fit (large `home` sizes, a large display
 size, a tablet on its side), the lowest ones get no height: they cannot be tapped, TalkBack does
 not reach them, and nothing says so. `~verify` reads the file, not the screen. With `home align`
-top those are the last favorites, with bottom the first ones. Seen on a Galaxy A17 with eight
+top those are the last favorites, with bottom the first ones (the last ones again with
+`home favorites follow align = false`). Seen on a Galaxy A17 with eight
 favorites at Kolibri's former spacing of 0.6 (December 2026). Workaround: fewer favorites,
 smaller sizes or less `spacing`.
 

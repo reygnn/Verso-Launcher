@@ -193,8 +193,7 @@ internal class HomePage(
         val padV = HomeStyle.favoriteVerticalPaddingPx(textPx, look.spacing)
         val padH = activity.dp(HomeStyle.FAVORITE_PADDING_H_DP)
         val face = look.favorites.typeface()
-        // The favorites follow "home align": at the bottom the first one is the lowest.
-        for (entry in if (look.vertical == VerticalAlign.BOTTOM) shown.asReversed() else shown) {
+        for (entry in if (look.firstAtBottom) shown.asReversed() else shown) {
             favorites.addView(OutlinedTextView(activity).apply {
                 text = entry.label
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx)

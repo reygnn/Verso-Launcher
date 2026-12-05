@@ -136,15 +136,17 @@ class HomePageLookTest {
         assertEquals(350, page.clocks()[0].typeface.weight)
     }
 
-    @Test fun `the favorites grow from their end, at the bottom the first is the lowest`() {
+    @Test fun `the favorites grow from their end, at the bottom the first is the lowest unless they do not follow align`() {
         val favs = (1..3).map { testApp("p/$it", "App $it") }
-        fun shown(vertical: VerticalAlign): List<String> {
-            val page = page(HomeLook(vertical = vertical))
+        fun shown(vertical: VerticalAlign, follow: Boolean = true): List<String> {
+            val page = page(HomeLook(vertical = vertical, followAlign = follow))
             page.render(favs, loaded = true)
             return (page.view.getChildAt(1) as LinearLayout).collect<TextView>().map { it.text.toString() }
         }
         assertEquals(listOf("App 3", "App 2", "App 1"), shown(VerticalAlign.BOTTOM))
         assertEquals(listOf("App 1", "App 2", "App 3"), shown(VerticalAlign.TOP))
+        assertEquals(listOf("App 1", "App 2", "App 3"), shown(VerticalAlign.BOTTOM, follow = false))
+        assertEquals(listOf("App 1", "App 2", "App 3"), shown(VerticalAlign.TOP, follow = false))
     }
 
     /** A home-cache.txt written before the cap may hold more than the state ever does. */

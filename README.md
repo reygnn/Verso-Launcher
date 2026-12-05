@@ -196,6 +196,9 @@ home align     = top left
 - `align` — where the favorites sit: `top` or `bottom`, then `left`, `center` or `right`
   (swapped in a right-to-left language). They grow from there: at the top the first favorite is
   the highest, at the bottom the lowest and the rest stack up
+- `favorites follow align` — `true` (the default) or `false`. With `false` the favorites keep
+  the file's order from the top down at the bottom too: the first is the highest, the last sits
+  on the bottom edge
 
 Numbers are plain digits, a decimal one with a point: `34.2`, not `34,2`. The fonts are the
 phone's own: `sans` is its system font (on a Samsung the one chosen in its settings), and a weight
